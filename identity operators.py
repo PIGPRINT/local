@@ -23,3 +23,4 @@ print(a & b)
 print(bin(a))
 print(bin(b))
 print(~a)
+

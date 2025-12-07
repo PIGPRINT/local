@@ -89,6 +89,7 @@ result=password.maketrans('aei0s','@3i0$')
 translation=password.translate(result)+"0##9"
 print(translation)
 
-email=input('Enter your email adress: ').lower()
-resul=email.split().split('@')
-print{[result[0]})
+email=input('Enter your email address: ').lower()
+result=email.split('@')[0]        # get the part before @
+result=result.replace('.', '')    # remove all dots
+print(result)
