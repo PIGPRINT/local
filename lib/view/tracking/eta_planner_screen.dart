@@ -4,6 +4,7 @@ import 'package:sajilyatra/l10n/app_language.dart';
 import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/model/eta_prediction_model.dart';
 import 'package:sajilyatra/repository/trip_history_store.dart';
+import 'package:sajilyatra/repository/tomtom_eta_service.dart';
 import 'package:sajilyatra/repository/weather_forecast_service.dart';
 
 class EtaPlannerScreen extends StatefulWidget {
@@ -59,9 +60,15 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
 
   Future<void> _predict() async {
     setState(() => _loading = true);
-    final weather = await const WeatherForecastService().forDeparture(
-      _departure,
-    );
+    final results = await Future.wait<Object?>([
+      const WeatherForecastService().forDeparture(_departure),
+      const TomTomEtaService().estimateMinutes(
+        route: _route,
+        fromIndex: _from,
+        toIndex: _to,
+        departureAt: _departure,
+      ),
+    ]);
     if (!mounted) return;
     final prediction = const EtaPredictionModel().predict(
       route: _route,
@@ -69,7 +76,8 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
       toIndex: _to,
       departureAt: _departure,
       history: TripHistoryStore.instance.trips,
-      weather: weather,
+      weather: results[0] as WeatherForecast?,
+      tomTomMinutes: results[1] as int?,
     );
     setState(() {
       _prediction = prediction;
@@ -233,7 +241,7 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
           ),
           child: Text(
             context.tr(
-            'The on-device model learns from completed rides saved on this device. Weather is an hourly Open-Meteo forecast; if the phone is offline, the estimate still uses time and ride history.',
+              'TomTom can estimate road travel time for your departure time using its traffic model. Open-Meteo supplies hourly weather, and completed rides are learned locally. Without network or a TomTom key, the estimate falls back to the local time-of-day profile.',
             ),
             style: const TextStyle(color: kMuted, fontSize: 12, height: 1.45),
           ),
@@ -252,7 +260,9 @@ class _PredictionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final source = prediction.usedPersonalHistory
+    final source = prediction.usedTomTomTraffic
+        ? context.tr('TomTom traffic estimate for the planned departure.')
+        : prediction.usedPersonalHistory
         ? context.tr('Learned from {} completed rides on this device.', [
             prediction.historyTrips,
           ])

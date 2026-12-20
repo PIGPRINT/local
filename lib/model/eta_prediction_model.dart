@@ -40,6 +40,7 @@ class EtaPrediction {
   final int durationMinutes;
   final int historyTrips;
   final bool usedPersonalHistory;
+  final bool usedTomTomTraffic;
   final String trafficPeriod;
   final String weatherSummary;
   final int weatherDelayMinutes;
@@ -50,15 +51,15 @@ class EtaPrediction {
     required this.durationMinutes,
     required this.historyTrips,
     required this.usedPersonalHistory,
+    required this.usedTomTomTraffic,
     required this.trafficPeriod,
     required this.weatherSummary,
     required this.weatherDelayMinutes,
   });
 }
 
-/// A tiny on-device nearest-neighbour predictor. It learns expected duration
-/// from this device's completed trips at similar departure hours, then applies
-/// a time-of-day prior and forecast weather adjustment.
+/// A small hybrid predictor using TomTom traffic when available, local
+/// nearest-neighbour ride history, a time-of-day prior and forecast weather.
 class EtaPredictionModel {
   const EtaPredictionModel();
 
@@ -69,6 +70,7 @@ class EtaPredictionModel {
     required DateTime departureAt,
     required Iterable<TripRecord> history,
     WeatherForecast? weather,
+    int? tomTomMinutes,
   }) {
     final distanceKm = routeDistanceKm(route, fromIndex, toIndex);
     final routeKm = routeDistanceKm(route, 0, route.stops.length - 1);
@@ -106,7 +108,12 @@ class EtaPredictionModel {
       distanceKm / typicalSpeed * 60 * trafficPrior,
     );
     // Personal samples already contain the trip's time-of-day traffic impact.
-    final learnedMinutes = personalMinutes ?? baseMinutes;
+    final learnedMinutes = switch ((tomTomMinutes, personalMinutes)) {
+      (final tomTom?, final personal?) => tomTom * 0.8 + personal * 0.2,
+      (final tomTom?, null) => tomTom.toDouble(),
+      (null, final personal?) => personal,
+      (null, null) => baseMinutes,
+    };
     final weatherFactor = weather?.delayFactor ?? 1;
     final duration = (learnedMinutes * weatherFactor).ceil();
     final delay = (duration - learnedMinutes.ceil()).clamp(0, duration);
@@ -117,6 +124,7 @@ class EtaPredictionModel {
       durationMinutes: duration,
       historyTrips: samples.length,
       usedPersonalHistory: personalMinutes != null,
+      usedTomTomTraffic: tomTomMinutes != null,
       trafficPeriod: period,
       weatherSummary: weather?.summary ?? 'Forecast unavailable',
       weatherDelayMinutes: delay,
