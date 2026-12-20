@@ -8,6 +8,7 @@ import 'package:sajilyatra/view/fare/fare_checker_screen.dart';
 import 'package:sajilyatra/view/assistant/assistant_screen.dart';
 import 'package:sajilyatra/model/route_directory_model.dart';
 import 'package:sajilyatra/view/routes/route_finder_screen.dart';
+import 'package:sajilyatra/view/tracking/eta_planner_screen.dart';
 import 'package:sajilyatra/model/favourite_model.dart';
 import 'package:sajilyatra/model/offline_map_model.dart';
 import 'package:sajilyatra/model/nearby_stops_model.dart';
@@ -361,6 +362,23 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         TripShareService.instance.boarded == null
                             ? const SizedBox.shrink()
                             : const SosButton(),
+                  ),
+                ),
+                Positioned(
+                  right: 12,
+                  bottom: 124,
+                  child: FloatingActionButton.small(
+                    heroTag: 'eta-planner',
+                    backgroundColor: kBg,
+                    foregroundColor: kText,
+                    tooltip: context.tr('Plan arrival time'),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const EtaPlannerScreen(),
+                      ),
+                    ),
+                    child: const Icon(Icons.query_stats_outlined),
                   ),
                 ),
                 Positioned(
