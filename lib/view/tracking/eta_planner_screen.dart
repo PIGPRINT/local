@@ -22,7 +22,7 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
   EtaPrediction? _prediction;
   bool _loading = false;
 
-  Future<void> _chooseDeparture() async {
+  Future<void> _chooseDate() async {
     final date = await showDatePicker(
       context: context,
       initialDate: _departure.isBefore(DateTime.now())
@@ -33,17 +33,31 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
       builder: _pickerTheme,
     );
     if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(_departure),
-      builder: _pickerTheme,
-    );
-    if (time == null || !mounted) return;
     setState(() {
       _departure = DateTime(
         date.year,
         date.month,
         date.day,
+        _departure.hour,
+        _departure.minute,
+      );
+      _prediction = null;
+    });
+  }
+
+  Future<void> _chooseTime() async {
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(_departure),
+      initialEntryMode: TimePickerEntryMode.input,
+      builder: _pickerTheme,
+    );
+    if (time == null || !mounted) return;
+    setState(() {
+      _departure = DateTime(
+        _departure.year,
+        _departure.month,
+        _departure.day,
         time.hour,
         time.minute,
       );
@@ -188,24 +202,48 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
           ],
         ),
         const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: _chooseDeparture,
-          icon: const Icon(Icons.schedule_outlined),
-          label: Text(
-            context.tr('Depart {} at {}', [
-              _date(_departure),
-              _clock(_departure),
-            ]),
-          ),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: kText,
-            minimumSize: const Size.fromHeight(52),
-            side: const BorderSide(color: kBorder),
-            backgroundColor: kCard,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _chooseDate,
+                icon: const Icon(Icons.calendar_today_outlined),
+                label: Text(
+                  context.tr('Departure date: {}', [_date(_departure)]),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: kText,
+                  minimumSize: const Size.fromHeight(52),
+                  side: const BorderSide(color: kBorder),
+                  backgroundColor: kCard,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
             ),
-          ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: _chooseTime,
+                icon: const Icon(Icons.schedule_outlined),
+                label: Text(
+                  context.tr('Departure time: {}', [_clock(_departure)]),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: kText,
+                  minimumSize: const Size.fromHeight(52),
+                  side: const BorderSide(color: kBorder),
+                  backgroundColor: kCard,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         FilledButton.icon(
@@ -258,6 +296,9 @@ class _PredictionCard extends StatelessWidget {
   String _clock(DateTime date) =>
       '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 
+  String _date(DateTime date) =>
+      '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+
   @override
   Widget build(BuildContext context) {
     final source = prediction.usedTomTomTraffic
@@ -291,6 +332,10 @@ class _PredictionCard extends StatelessWidget {
               fontSize: 36,
               fontWeight: FontWeight.w800,
             ),
+          ),
+          Text(
+            context.tr('Arrival date: {}', [_date(prediction.arrivalAt)]),
+            style: const TextStyle(color: kMuted, fontSize: 12),
           ),
           Text(
             context.tr('{} minutes after departure', [
