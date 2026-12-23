@@ -21,6 +21,14 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sajilyatra/alarm")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "start" -> { AlarmPlayer.start(this); result.success(null) }
+                    "stop" -> { AlarmPlayer.stop(); result.success(null) }
+                    else -> result.notImplemented()
+                }
+            }
         val ch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "sajilyatra/panic")
         channel = ch
         ch.setMethodCallHandler { call, result ->
