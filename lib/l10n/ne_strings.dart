@@ -696,4 +696,12 @@ const neStrings = <String, String>{
   'Nepal Yatayat Samiti': 'नेपाल यातायात समिति',
   'Sajha Yatayat': 'साझा यातायात',
   'Safa Tempo Committee': 'सफा टेम्पो समिति',
+  'Stop alarm is on': 'बिसौनी अलार्म खुला छ',
+  'We will wake you before your stop.': 'तपाईंको बिसौनी आउनुअघि हामी उठाउनेछौं।',
+  'Where do you get off?': 'तपाईं कहाँ ओर्लनुहुन्छ?',
+  'Your phone rings and vibrates 200 m before the stop, also with the screen off.': 'बिसौनीभन्दा 200 मिटर अगाडि फोन बज्छ र थर्किन्छ, स्क्रिन बन्द हुँदा पनि।',
+  'Wake me before my stop': 'मेरो बिसौनीअघि उठाउनुहोस्',
+  'Alarm 200 m before {}': '{} भन्दा 200 मिटर अगाडि अलार्म',
+  'Get ready! {} is next.': 'तयार हुनुहोस्! अब {} आउँदैछ।',
+  'Stop the alarm': 'अलार्म बन्द गर्नुहोस्',
 };
