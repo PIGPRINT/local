@@ -10,6 +10,7 @@ import 'package:sajilyatra/repository/report_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
 import 'package:sajilyatra/view/home/activity_tab.dart';
 import 'package:sajilyatra/view/home/inbox_tab.dart';
+import 'package:sajilyatra/view/home/suggestion_card.dart';
 import 'package:sajilyatra/view/home/tips_card.dart';
 import 'package:sajilyatra/view/profile/profile_icon_button.dart';
 import 'package:sajilyatra/view/profile/profile_settings_screen.dart';
@@ -161,6 +162,7 @@ class HomeTab extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                   ],
+                  if (riding == null) const SuggestionCard(),
                   SajilRideCard(
                     key: const Key('ride-card'),
                     subtitle: context.tr('Tempo, micro or bus, find your ride'),

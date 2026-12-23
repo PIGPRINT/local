@@ -7,6 +7,7 @@ import 'package:sajilyatra/repository/account_store.dart';
 import 'package:sajilyatra/repository/biometric_auth.dart';
 import 'package:sajilyatra/repository/google_auth.dart';
 import 'package:sajilyatra/repository/low_data_store.dart';
+import 'package:sajilyatra/repository/suggestions_store.dart';
 import 'package:sajilyatra/repository/tips_store.dart';
 import 'package:sajilyatra/view/authentication/logout.dart';
 import 'package:sajilyatra/view/favourites/favourites_screen.dart';
@@ -97,7 +98,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([AccountStore.instance, AppLanguage.instance, LowDataStore.instance, TipsStore.instance]),
+          listenable: Listenable.merge([AccountStore.instance, AppLanguage.instance, LowDataStore.instance, TipsStore.instance, SuggestionsStore.instance]),
           builder: (context, _) {
             final a = AccountStore.instance;
             final lang = AppLanguage.instance;
@@ -183,6 +184,17 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     value: TipsStore.instance.enabled,
                     activeThumbColor: kViolet,
                     onChanged: TipsStore.instance.set,
+                  ),
+                  SwitchListTile(
+                    key: const Key('suggestions-switch'),
+                    secondary: const Icon(Icons.history_toggle_off, color: kViolet),
+                    title: Text(context.tr('Suggest my usual ride'),
+                        style: const TextStyle(color: kText, fontWeight: FontWeight.w600)),
+                    subtitle: Text(context.tr('Learned from your past rides, on this phone'),
+                        style: const TextStyle(color: kMuted)),
+                    value: SuggestionsStore.instance.enabled,
+                    activeThumbColor: kViolet,
+                    onChanged: SuggestionsStore.instance.set,
                   ),
                 ]),
                 _Section(title: context.tr('Verification'), children: [
