@@ -12,6 +12,7 @@ import 'package:sajilyatra/repository/eta_log_store.dart';
 import 'package:sajilyatra/repository/fare_data_store.dart';
 import 'package:sajilyatra/repository/low_data_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
+import 'package:sajilyatra/repository/suggestions_store.dart';
 import 'package:sajilyatra/repository/tips_store.dart';
 import 'package:sajilyatra/repository/trip_history_store.dart';
 import 'package:sajilyatra/repository/shift_history_store.dart';
@@ -51,6 +52,7 @@ Future<void> startUp() async {
   await LowDataStore.instance.load();
   await TripShareService.instance.load();
   await TipsStore.instance.load();
+  await SuggestionsStore.instance.load();
   await TripHistoryStore.instance.load();
   await EtaLogStore.instance.load();
   await CrowdHistoryStore.instance.load();

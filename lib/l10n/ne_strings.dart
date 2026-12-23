@@ -723,4 +723,9 @@ const neStrings = <String, String>{
   'No vehicle is on its way here right now.': 'अहिले यहाँ आउँदै गरेको कुनै सवारी छैन।',
   'On the live map our times were off by about {} min on average ({} arrivals checked).': 'लाइभ नक्सामा हाम्रो समय औसतमा करिब {} मिनेट फरक पर्‍यो ({} आगमन जाँचिएको)।',
   'Seats: likely {} (predicted)': 'सिट: सायद {} (अनुमान)',
+  'Your usual ride around {}': '{} बजेतिरको तपाईंको सधैंको यात्रा',
+  'Turn off suggestions': 'सुझाव बन्द गर्नुहोस्',
+  'Suggestions are off. You can turn them on in Profile & settings.': 'सुझाव बन्द भयो। प्रोफाइल र सेटिङमा फेरि खोल्न सकिन्छ।',
+  'Suggest my usual ride': 'मेरो सधैंको यात्रा सुझाउनुहोस्',
+  'Learned from your past rides, on this phone': 'यस फोनमा रहेका तपाईंका पुराना यात्राबाट सिकिएको',
 };
