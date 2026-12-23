@@ -838,4 +838,8 @@ const neStrings = <String, String>{
   'How can people reach you? (optional)': 'तपाईंलाई कसरी सम्पर्क गर्ने? (ऐच्छिक)',
   'Everyone can see this. Write only what you want to share.': 'यो सबैले देख्छन्। देखाउन चाहेको मात्र लेख्नुहोस्।',
   'Post': 'पोस्ट गर्नुहोस्',
+  'Shelter': 'छानो',
+  'Seating': 'बस्ने ठाउँ',
+  'Last rated {}': 'पछिल्लो मूल्याङ्कन {}',
+  'Saved on this phone. Sign up to share your ratings.': 'यस फोनमा सुरक्षित भयो। अरूसँग बाँड्न साइन अप गर्नुहोस्।',
 };

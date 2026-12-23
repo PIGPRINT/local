@@ -99,5 +99,16 @@ service cloud.firestore {
       allow create: if mine(id, ['photo'])
         && text(request.resource.data.photo, 1, 600000);
     }
+
+    // US 7.5: ratings of stops, one per person and stop
+    match /stop_ratings/{id} {
+      allow read: if true;
+      allow create, update: if mine(id, ['stop', 'lighting', 'shelter', 'seating'])
+        && text(request.resource.data.stop, 1, 40)
+        && id == request.auth.uid + '_' + request.resource.data.stop.replace('/', '_')
+        && stars(request.resource.data.lighting)
+        && stars(request.resource.data.shelter)
+        && stars(request.resource.data.seating);
+    }
   }
 }

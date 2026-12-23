@@ -18,6 +18,7 @@ import 'package:sajilyatra/view/stops/nearby_stops_screen.dart';
 import 'package:sajilyatra/view/tracking/widgets/low_data_feed.dart';
 import 'package:sajilyatra/model/stop_safety_model.dart';
 import 'package:sajilyatra/repository/stop_pin_store.dart';
+import 'package:sajilyatra/repository/stop_rating_store.dart';
 import 'package:sajilyatra/repository/stop_safety_store.dart';
 import 'package:sajilyatra/repository/road_alert_store.dart';
 import 'package:sajilyatra/repository/trip_rating_store.dart';
@@ -108,6 +109,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     StopPinStore.instance.connect();
     RoadAlertStore.instance.connect();
     TripRatingStore.instance.connect();
+    StopRatingStore.instance.connect();
     _locate();
     final plate = widget.selectPlate;
     if (plate != null) {
@@ -361,6 +363,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   listenable: Listenable.merge([
                     _vm,
                     StopSafetyStore.instance,
+                    StopRatingStore.instance,
                     StopPinStore.instance,
                     RoadAlertStore.instance,
                   ]),
