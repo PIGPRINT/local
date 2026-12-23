@@ -26,6 +26,7 @@ import 'package:sajilyatra/repository/panic_settings.dart';
 import 'package:sajilyatra/repository/profile_store.dart';
 import 'package:sajilyatra/view/home.dart';
 import 'package:sajilyatra/view/authentication/language_select.dart';
+import 'package:sajilyatra/view/tracking/widgets/alight_alarm_widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -102,6 +103,7 @@ class MyApp extends StatelessWidget {
         scaffoldMessengerKey: rootMessengerKey,
         debugShowCheckedModeBanner: false,
         theme: appTheme,
+        builder: (_, child) => AlightAlarmOverlay(child: child!),
         locale: AppLanguage.instance.locale,
         supportedLocales: const [Locale('en'), Locale('ne')],
         localizationsDelegates: const [

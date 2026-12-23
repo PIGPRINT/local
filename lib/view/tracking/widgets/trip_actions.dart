@@ -4,6 +4,7 @@ import 'package:sajilyatra/l10n/app_language.dart';
 import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
 import 'package:sajilyatra/view/tracking/trip_viewer_screen.dart';
+import 'package:sajilyatra/view/tracking/widgets/alight_alarm_widgets.dart';
 
 /// The buttons at the bottom of a vehicle card: board it, then share the trip
 /// with family, preview what they see, or leave the ride.
@@ -105,6 +106,8 @@ class TripActions extends StatelessWidget {
                 child: Text(context.tr('Stop sharing')),
               ),
             ],
+            const SizedBox(height: 8),
+            AlightAlarmButton(route: route),
             TextButton(
               onPressed: trips.leave,
               child: Text(context.tr('I got off'),

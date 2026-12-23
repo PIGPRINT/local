@@ -7,6 +7,7 @@ import 'package:sajilyatra/model/trip_share_model.dart';
 import 'package:sajilyatra/model/vehicle_status_model.dart';
 import 'package:sajilyatra/model/trip_record_model.dart';
 import 'package:sajilyatra/repository/account_store.dart';
+import 'package:sajilyatra/repository/alight_alarm.dart';
 import 'package:sajilyatra/repository/sos_service.dart';
 import 'package:sajilyatra/repository/trip_history_store.dart';
 import 'package:sajilyatra/repository/trip_share_repo.dart';
@@ -88,6 +89,7 @@ class TripShareService extends ChangeNotifier {
   void board(BusRoute route) {
     if (boarded != route) {
       stopSharing();
+      AlightAlarm.instance.cancel(); // that stop was on the other vehicle
       _recordRide(); // getting on another vehicle ends the previous ride
       boardedAt = _now();
     }
@@ -99,6 +101,7 @@ class TripShareService extends ChangeNotifier {
 
   /// The user got off: the ride and any sharing end.
   Future<void> leave() async {
+    await AlightAlarm.instance.cancel();
     await stopSharing();
     _recordRide();
     boarded = null;
@@ -144,6 +147,7 @@ class TripShareService extends ChangeNotifier {
   /// The live map reports each new position of [route] here.
   void onStatus(BusRoute route, VehicleStatus status) {
     if (route != boarded) return;
+    AlightAlarm.instance.check(status.position); // US 9.2
     _latest = status;
     final s = share;
     if (s == null) return;
