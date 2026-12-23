@@ -15,6 +15,7 @@ import 'package:sajilyatra/repository/low_data_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
 import 'package:sajilyatra/repository/suggestions_store.dart';
 import 'package:sajilyatra/repository/tips_store.dart';
+import 'package:sajilyatra/repository/travel_preferences.dart';
 import 'package:sajilyatra/repository/trip_history_store.dart';
 import 'package:sajilyatra/repository/shift_history_store.dart';
 import 'package:sajilyatra/repository/route_directory_store.dart';
@@ -63,6 +64,7 @@ Future<void> startUp() async {
   await EtaLogStore.instance.load();
   await CrowdHistoryStore.instance.load();
   await ShiftHistoryStore.instance.load();
+  await TravelPreferences.instance.load();
   // Rides and history belong to whoever is logged in: reload when that changes.
   var scope = AccountStore.instance.scope;
   AccountStore.instance.addListener(() {
@@ -71,6 +73,7 @@ Future<void> startUp() async {
     TripShareService.instance.load();
     TripHistoryStore.instance.load();
     ShiftHistoryStore.instance.load();
+    TravelPreferences.instance.load();
   });
   await RouteDirectoryStore.instance.load();
   await OverchargeReportStore.instance.load();

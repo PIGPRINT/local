@@ -769,4 +769,11 @@ const neStrings = <String, String>{
   'Time to leave for {}': '{} जान निस्कने बेला भयो',
   '{} takes about {} min now. Be there by {}.': '{} लाई अहिले करिब {} मिनेट लाग्छ। {} सम्म पुग्ने।',
   'Snoozed for 5 minutes. Be there by {}.': '5 मिनेट पछि सारियो। {} सम्म पुग्ने।',
+  'Travel preferences': 'यात्राका रोजाइ',
+  'The route finder follows these.': 'रुट खोज्दा यिनै मानिन्छन्।',
+  'Vehicles I take': 'म चढ्ने सवारी',
+  'Keep at least one vehicle on.': 'कम्तीमा एउटा सवारी छान्नुहोस्।',
+  'Longest walk to or between stops': 'बिसौनीसम्म वा बिसौनीबीच धेरैमा कति हिँड्ने',
+  'Vehicles and walking distance': 'सवारी र हिँड्ने दूरी',
+  'Your travel preferences may hide some. Change them': 'तपाईंका रोजाइले केही बाटो लुकाएको हुन सक्छ। बदल्नुहोस्',
 };

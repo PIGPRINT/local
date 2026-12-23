@@ -6,7 +6,7 @@ import 'package:sajilyatra/model/route_directory_model.dart';
 /// The name of the start when the trip begins where the phone is.
 const myLocation = 'My location';
 
-const _maxWalkM = 500.0;
+const defaultMaxWalkM = 500.0;
 const _walkKmh = 4.5;
 const _rideKmh = 15.0; // city traffic
 const _waitMin = 5; // waiting for each vehicle
@@ -85,14 +85,15 @@ JourneyLeg _ride(DirectoryRoute r, int i, int j) {
 }
 
 /// Ways to get to the stop [to], from the stop [from] or from the point
-/// [start], with at most [maxRides] vehicles. Passengers may walk up to 500 m
-/// between stops. Every vehicle also runs the way back.
+/// [start], with at most [maxRides] vehicles. Passengers may walk up to
+/// [maxWalkM] to the first stop and between stops. Every vehicle also runs the way back.
 List<Journey> planJourneys(
   List<DirectoryRoute> routes, {
   String? from,
   LatLng? start,
   required String to,
   int maxRides = 3,
+  double maxWalkM = defaultMaxWalkM,
 }) {
   routes = bothWays(routes);
   final stops = <String, LatLng>{
@@ -115,7 +116,7 @@ List<Journey> planJourneys(
   }
 
   Iterable<String> near(String stop) => stops.keys.where((n) =>
-      n != stop && _metres(stops[stop]!, stops[n]!) <= _maxWalkM);
+      n != stop && _metres(stops[stop]!, stops[n]!) <= maxWalkM);
 
   void search(String at, List<JourneyLeg> legs, Set<String> visited,
       Set<String> used) {
@@ -148,13 +149,14 @@ List<Journey> planJourneys(
   }
 
   if (start != null) {
-    // Every stop in walking distance, or just the nearest one.
+    // Every stop in walking distance.
     final byDistance = stops.keys.toList()
       ..sort((a, b) => _metres(start, stops[a]!)
           .compareTo(_metres(start, stops[b]!)));
     var near = byDistance
-        .where((n) => _metres(start, stops[n]!) <= _maxWalkM)
+        .where((n) => _metres(start, stops[n]!) <= maxWalkM)
         .toList();
+    // None: the nearest one, however far; there is no other way to start.
     if (near.isEmpty) near = byDistance.take(1).toList();
     for (final n in near) {
       if (n == goal) continue;

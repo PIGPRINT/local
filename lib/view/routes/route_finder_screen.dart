@@ -9,6 +9,8 @@ import 'package:sajilyatra/model/route_directory_model.dart';
 import 'package:sajilyatra/repository/favourites_store.dart';
 import 'package:sajilyatra/repository/location_repo.dart';
 import 'package:sajilyatra/repository/route_directory_store.dart';
+import 'package:sajilyatra/repository/travel_preferences.dart';
+import 'package:sajilyatra/view/profile/travel_preferences_screen.dart';
 import 'package:sajilyatra/view/routes/journey_list.dart';
 import 'package:sajilyatra/view/tracking/widgets/vehicle_marker.dart';
 import 'package:sajilyatra/view/widgets/sajil_vehicle_icons.dart';
@@ -367,22 +369,37 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
 
   Widget _results(BuildContext context, String from, String to) {
     final fromHere = from == myLocation;
-    final found =
-        fromHere ? <RouteMatch>[] : findRoutes(_store.routes, from, to);
+    final prefs = TravelPreferences.instance; // US 1.4
+    final routes = [
+      for (final r in _store.routes)
+        if (prefs.allows(r.type)) r,
+    ];
+    final found = fromHere ? <RouteMatch>[] : findRoutes(routes, from, to);
     if (found.isEmpty) {
-      final journeys = planJourneys(_store.routes,
-          from: from, start: fromHere ? _here : null, to: to);
+      final journeys = planJourneys(routes,
+          from: from,
+          start: fromHere ? _here : null,
+          to: to,
+          maxWalkM: prefs.maxWalkM.toDouble());
       if (journeys.isNotEmpty) {
         return JourneyList(journeys: journeys);
       }
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(32),
-          child: Text(
-              context.tr('No way found from {} to {}.', [context.tr(from), context.tr(to)]),
-              key: const Key('finder-no-bus'),
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: kMuted)),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(
+                context.tr('No way found from {} to {}.', [context.tr(from), context.tr(to)]),
+                key: const Key('finder-no-bus'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: kMuted)),
+            if (!prefs.isDefault)
+              TextButton(
+                key: const Key('finder-loosen'),
+                onPressed: _openPreferences,
+                child: Text(context.tr('Your travel preferences may hide some. Change them')),
+              ),
+          ]),
         ),
       );
     }
@@ -399,6 +416,12 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
         for (final m in found) _matchCard(context, m),
       ],
     );
+  }
+
+  Future<void> _openPreferences() async {
+    await Navigator.push(context,
+        MaterialPageRoute(builder: (_) => const TravelPreferencesScreen()));
+    if (mounted) setState(() {});
   }
 
   Widget _matchCard(BuildContext context, RouteMatch m) {
