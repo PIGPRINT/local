@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/model/fare_model.dart';
+import 'package:sajilyatra/model/road_match_model.dart';
 import 'package:sajilyatra/model/trip_record_model.dart';
+import 'package:sajilyatra/model/vehicle_status_model.dart';
 
 class WeatherForecast {
   final double temperatureC;
@@ -98,14 +100,9 @@ class EtaPredictionModel {
 
     final personalMinutes = _weightedMean(samples);
     final trafficPrior = _trafficFactor(departureAt);
-    final typicalSpeed = switch (route.type) {
-      VehicleType.bigBus => 16.0,
-      VehicleType.microbus => 19.0,
-      VehicleType.safaTempo => 21.0,
-    };
     final baseMinutes = math.max(
       1,
-      distanceKm / typicalSpeed * 60 * trafficPrior,
+      distanceKm / _typicalSpeed(route.type) * 60 * trafficPrior,
     );
     // Personal samples already contain the trip's time-of-day traffic impact.
     final learnedMinutes = switch ((tomTomMinutes, personalMinutes)) {
@@ -129,6 +126,35 @@ class EtaPredictionModel {
       weatherSummary: weather?.summary ?? 'Forecast unavailable',
       weatherDelayMinutes: delay,
     );
+  }
+
+  static double _typicalSpeed(VehicleType type) => switch (type) {
+    VehicleType.bigBus => 16.0,
+    VehicleType.microbus => 19.0,
+    VehicleType.safaTempo => 21.0,
+  };
+
+  static const _stopMinutes = 0.25; // standing at each stop on the way
+
+  /// Minutes until a moving vehicle reaches the stop called [stop], from where
+  /// it is on the road, the time of day and the weather. Null when the stop is
+  /// not one of the next few on its way.
+  double? minutesToStop(
+    BusRoute route,
+    VehicleStatus now,
+    String stop, {
+    required DateTime at,
+    WeatherForecast? weather,
+  }) {
+    final ahead = [now.nextStop, ...now.thenStops];
+    final between = ahead.indexWhere((s) => s.name == stop);
+    final index = route.stops.indexWhere((s) => s.name == stop);
+    if (between < 0 || index < 0) return null;
+    final road = RoadLine.of(route);
+    final metres = (road.stopAt[index] - road.match(now.position).along).abs();
+    return metres / 1000 / _typicalSpeed(route.type) * 60 *
+            _trafficFactor(at) * (weather?.delayFactor ?? 1) +
+        between * _stopMinutes;
   }
 
   static double? _weightedMean(

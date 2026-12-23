@@ -3,6 +3,7 @@ import 'package:sajilyatra/constants/app_colors.dart';
 import 'package:sajilyatra/l10n/app_language.dart';
 import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/model/eta_prediction_model.dart';
+import 'package:sajilyatra/repository/eta_log_store.dart';
 import 'package:sajilyatra/repository/trip_history_store.dart';
 import 'package:sajilyatra/repository/tomtom_eta_service.dart';
 import 'package:sajilyatra/repository/weather_forecast_service.dart';
@@ -136,6 +137,8 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
         ),
         const SizedBox(height: 18),
         DropdownButtonFormField<BusRoute>(
+          key: const Key('eta-route'),
+          isExpanded: true,
           initialValue: _route,
           decoration: _decoration('Route'),
           items: [
@@ -161,7 +164,10 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
         Row(
           children: [
             Expanded(
+              // A new key when the route changes: the field forgets its old stop.
               child: DropdownButtonFormField<int>(
+                key: ValueKey('eta-from-${_route.plate}-$_from'),
+                isExpanded: true,
                 initialValue: _from,
                 decoration: _decoration('From'),
                 items: [
@@ -175,7 +181,9 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
                   if (value == null) return;
                   setState(() {
                     _from = value;
-                    if (_to <= value) _to = value + 1;
+                    if (_to == value) {
+                      _to = value == 0 ? _route.stops.length - 1 : 0;
+                    }
                     _prediction = null;
                   });
                 },
@@ -184,10 +192,13 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: DropdownButtonFormField<int>(
+                key: ValueKey('eta-to-${_route.plate}-$_from-$_to'),
+                isExpanded: true,
                 initialValue: _to,
                 decoration: _decoration('To'),
                 items: [
-                  for (var i = _from + 1; i < _route.stops.length; i++)
+                  for (var i = 0; i < _route.stops.length; i++)
+                    if (i != _from)
                     DropdownMenuItem(
                       value: i,
                       child: Text(context.tr(_route.stops[i].name)),
@@ -268,6 +279,17 @@ class _EtaPlannerScreenState extends State<EtaPlannerScreen> {
         if (_prediction case final prediction?) ...[
           const SizedBox(height: 20),
           _PredictionCard(prediction: prediction),
+        ],
+        if (EtaLogStore.instance.averageError case final off?) ...[
+          const SizedBox(height: 14),
+          Text(
+            context.tr(
+              'On the live map our times were off by about {} min on average ({} arrivals checked).',
+              [off.toStringAsFixed(1), EtaLogStore.instance.checks.length],
+            ),
+            key: const Key('eta-accuracy'),
+            style: const TextStyle(color: kMuted, fontSize: 12),
+          ),
         ],
         const SizedBox(height: 14),
         Container(

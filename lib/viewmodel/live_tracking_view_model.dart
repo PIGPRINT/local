@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:sajilyatra/model/bus_route_model.dart';
+import 'package:sajilyatra/model/eta_prediction_model.dart';
 import 'package:sajilyatra/model/road_match_model.dart';
 import 'package:sajilyatra/model/vehicle_status_model.dart';
+import 'package:sajilyatra/repository/eta_log_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
 import 'package:sajilyatra/repository/vehicle_repo.dart';
 import 'package:sajilyatra/repository/vehicle_repo_impl.dart';
+import 'package:sajilyatra/repository/weather_now_store.dart';
 
 const _distance = Distance();
 
@@ -25,8 +28,12 @@ class LiveTrackingViewModel extends ChangeNotifier {
   LiveTrackingViewModel({
     List<BusRoute>? routes,
     VehicleRepository? repository,
-  }) : routes = routes ?? BusRoute.all {
+    EtaLogStore? etaLog,
+  })  : routes = routes ?? BusRoute.all,
+        _etaLog = etaLog ?? EtaLogStore.instance {
     final repo = repository ?? SimulatedVehicleRepository();
+    // The demo vehicles drive faster than the clock.
+    _timeScale = repo is SimulatedVehicleRepository ? repo.timeScale : 1;
     for (final r in this.routes) {
       final snap = SnapToRoad(r);
       _subs.add(repo.watch(r).listen((raw) {
@@ -34,13 +41,57 @@ class LiveTrackingViewModel extends ChangeNotifier {
         // jumps too far leaves the vehicle where it was.
         final place =
             snap.add(raw.position, raw.updatedAt) ?? statuses[r]?.position;
-        final s = place == null ? raw : raw.at(place);
+        final placed = place == null ? raw : raw.at(place);
+        // US 3.1: the predicted arrival, on every card that shows a time.
+        final eta = minutesTo(r, placed.nextStop.name, placed);
+        final s = eta == null
+            ? placed
+            : placed.at(placed.position, etaMinutes: eta.ceil());
+        _checkEta(r, s, eta);
         bearings[r] = nextBearing(statuses[r], s, bearings[r]);
         statuses[r] = s;
         TripShareService.instance.onStatus(r, s); // keeps a shared trip up to date
         notifyListeners();
       }));
     }
+  }
+
+  final EtaLogStore _etaLog;
+  late final double _timeScale;
+  static const _model = EtaPredictionModel();
+  // Per vehicle: the stop it is heading for, what we predicted, and when.
+  final _promised = <BusRoute, (Stop, double, DateTime)>{};
+
+  /// Predicted minutes until [r] reaches [stop], null if it is not on its way.
+  double? minutesTo(BusRoute r, String stop, [VehicleStatus? now]) {
+    final s = now ?? statuses[r];
+    if (s == null) return null;
+    return _model.minutesToStop(r, s, stop,
+        at: s.updatedAt, weather: WeatherNow.instance.current);
+  }
+
+  /// The vehicles coming to [stop], soonest first.
+  List<(BusRoute, int)> arrivalsAt(String stop) => [
+        for (final r in routes)
+          if (minutesTo(r, stop) case final m?) (r, m.ceil()),
+      ]..sort((a, b) => a.$2.compareTo(b.$2));
+
+  /// Compares the time we predicted when the vehicle set off with when it
+  /// really arrived, and logs the difference.
+  void _checkEta(BusRoute r, VehicleStatus s, double? eta) {
+    final p = _promised[r];
+    if (p == null) {
+      if (!s.isStanding && eta != null) {
+        _promised[r] = (s.nextStop, eta, s.updatedAt);
+      }
+      return;
+    }
+    final (stop, predicted, since) = p;
+    if (!s.isStanding || _distance(s.position, stop.position) > 60) return;
+    _promised.remove(r);
+    final actual =
+        s.updatedAt.difference(since).inMilliseconds / 60000 * _timeScale;
+    _etaLog.add(EtaCheck(r.vehicleName, stop.name, predicted, actual, s.updatedAt));
   }
 
   final List<BusRoute> routes;

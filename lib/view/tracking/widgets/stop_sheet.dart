@@ -5,12 +5,17 @@ import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/model/stop_safety_model.dart';
 import 'package:sajilyatra/repository/stop_safety_store.dart';
 import 'package:sajilyatra/view/tracking/widgets/favourite_button.dart';
+import 'package:sajilyatra/view/tracking/widgets/vehicle_marker.dart';
+import 'package:sajilyatra/view/widgets/sajil_vehicle_icons.dart';
+import 'package:sajilyatra/viewmodel/live_tracking_view_model.dart';
 
 /// A stop's tags, and a way to rate it (US 2.4). Ratings move the tags.
 class StopSheet extends StatefulWidget {
   final Stop stop;
   final StopSafetyStore store;
-  const StopSheet({super.key, required this.stop, required this.store});
+  final LiveTrackingViewModel? vehicles; // for the arrival times
+  const StopSheet(
+      {super.key, required this.stop, required this.store, this.vehicles});
 
   @override
   State<StopSheet> createState() => _StopSheetState();
@@ -38,6 +43,39 @@ class _StopSheetState extends State<StopSheet> {
         backgroundColor: kCard,
         labelStyle: const TextStyle(color: kText),
         side: const BorderSide(color: kBorder),
+      );
+
+  /// The vehicles on their way here with their predicted times (US 3.1).
+  Widget _arrivals(LiveTrackingViewModel vm) => ListenableBuilder(
+        listenable: vm,
+        builder: (context, _) {
+          final coming = vm.arrivalsAt(widget.stop.name);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Divider(height: 28),
+              Text(context.tr('Arriving next'),
+                  style: const TextStyle(
+                      color: kText, fontSize: 16, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              if (coming.isEmpty)
+                Text(context.tr('No vehicle is on its way here right now.'),
+                    style: const TextStyle(color: kMuted)),
+              for (final (r, min) in coming)
+                Padding(
+                  key: Key('arrival-${r.vehicleName}'),
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(children: [
+                    SajilVehicleIcon(styleOf(r.type).vehicle, size: 24),
+                    const SizedBox(width: 10),
+                    Expanded(child: Text(context.tr(r.vehicleName))),
+                    Text(context.tr('{} min', [min]),
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ]),
+                ),
+            ],
+          );
+        },
       );
 
   @override
@@ -82,6 +120,7 @@ class _StopSheetState extends State<StopSheet> {
                     backgroundColor: tags.isSafe ? kText : kCard,
                   ),
                 ]),
+                if (widget.vehicles != null) _arrivals(widget.vehicles!),
                 const Divider(height: 28),
                 Text(context.tr('Rate this stop'),
                     style: const TextStyle(

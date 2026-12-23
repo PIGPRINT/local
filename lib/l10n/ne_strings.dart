@@ -719,4 +719,7 @@ const neStrings = <String, String>{
   'Learned from {} completed rides on this device.': 'यस उपकरणमा पूरा भएका {} यात्राबाट सिकिएको।',
   'No completed rides for this route yet; using a typical time-of-day profile.': 'यो रुटमा अहिलेसम्म पूरा यात्रा छैन; समयअनुसारको सामान्य ढाँचा प्रयोग हुँदैछ।',
   'TomTom can estimate road travel time for your departure time using its traffic model. Open-Meteo supplies hourly weather, and completed rides are learned locally. Without network or a TomTom key, the estimate falls back to the local time-of-day profile.': 'TomTom ले ट्राफिक मोडेलबाट प्रस्थान समयअनुसार सडक यात्रा समय अनुमान गर्छ। Open-Meteo ले घण्टावार मौसम दिन्छ र पूरा यात्राहरू उपकरणमै सिकिन्छन्। नेटवर्क वा TomTom कुञ्जी नभए समयअनुसारको स्थानीय ढाँचा प्रयोग हुन्छ।',
+  'Arriving next': 'अब आउने सवारी',
+  'No vehicle is on its way here right now.': 'अहिले यहाँ आउँदै गरेको कुनै सवारी छैन।',
+  'On the live map our times were off by about {} min on average ({} arrivals checked).': 'लाइभ नक्सामा हाम्रो समय औसतमा करिब {} मिनेट फरक पर्‍यो ({} आगमन जाँचिएको)।',
 };

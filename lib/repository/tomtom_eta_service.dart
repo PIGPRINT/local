@@ -18,8 +18,11 @@ class TomTomEtaService {
   }) async {
     if (_apiKey.isEmpty) return null;
 
-    final coordinates = route.stops
-        .sublist(fromIndex, toIndex + 1)
+    // Vehicles run both ways, so the trip may go down the list or up it.
+    final stops = fromIndex <= toIndex
+        ? route.stops.sublist(fromIndex, toIndex + 1)
+        : route.stops.sublist(toIndex, fromIndex + 1).reversed;
+    final coordinates = stops
         .map((stop) => '${stop.position.latitude},${stop.position.longitude}')
         .join(':');
     final uri = Uri.https(

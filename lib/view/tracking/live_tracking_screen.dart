@@ -19,6 +19,7 @@ import 'package:sajilyatra/view/tracking/widgets/low_data_feed.dart';
 import 'package:sajilyatra/model/stop_safety_model.dart';
 import 'package:sajilyatra/repository/stop_safety_store.dart';
 import 'package:sajilyatra/repository/sos_service.dart';
+import 'package:sajilyatra/repository/weather_now_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
 import 'package:sajilyatra/view/tracking/widgets/stop_marker.dart';
 import 'package:sajilyatra/view/tracking/widgets/stop_sheet.dart';
@@ -98,6 +99,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     if (only != null) {
       _vm.hiddenTypes.addAll(VehicleType.values.where((t) => t != only));
     }
+    WeatherNow.instance.refresh(); // for the arrival times
     _locate();
     final plate = widget.selectPlate;
     if (plate != null) {
@@ -133,7 +135,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: kBg,
-      builder: (_) => StopSheet(stop: stop, store: StopSafetyStore.instance),
+      builder: (_) => StopSheet(
+          stop: stop, store: StopSafetyStore.instance, vehicles: _vm),
     );
   }
 

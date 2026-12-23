@@ -20,13 +20,14 @@ class VehicleStatus {
     required this.updatedAt,
   });
 
-  VehicleStatus at(LatLng place) => VehicleStatus(
+  /// The same report with a corrected place or arrival time.
+  VehicleStatus at(LatLng place, {int? etaMinutes}) => VehicleStatus(
         position: place,
         speedKmh: speedKmh,
         headingDeg: headingDeg,
         nextStop: nextStop,
         thenStops: thenStops,
-        etaMinutes: etaMinutes,
+        etaMinutes: etaMinutes ?? this.etaMinutes,
         updatedAt: updatedAt,
       );
 
