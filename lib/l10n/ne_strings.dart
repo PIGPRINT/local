@@ -722,4 +722,5 @@ const neStrings = <String, String>{
   'Arriving next': 'अब आउने सवारी',
   'No vehicle is on its way here right now.': 'अहिले यहाँ आउँदै गरेको कुनै सवारी छैन।',
   'On the live map our times were off by about {} min on average ({} arrivals checked).': 'लाइभ नक्सामा हाम्रो समय औसतमा करिब {} मिनेट फरक पर्‍यो ({} आगमन जाँचिएको)।',
+  'Seats: likely {} (predicted)': 'सिट: सायद {} (अनुमान)',
 };

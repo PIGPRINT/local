@@ -446,7 +446,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     : VehicleSheet(
                         route: r,
                         status: _vm.statuses[r],
-                        seat: SeatStatusStore.instance.of(r),
+                        crowd: _vm.crowd(r),
                       );
               },
             ),

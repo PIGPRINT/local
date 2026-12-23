@@ -108,7 +108,7 @@ class LowDataFeed extends StatelessWidget {
 
   Widget _row(BuildContext context, BusRoute r) {
     final s = vm.statuses[r];
-    final seat = SeatStatusStore.instance.of(r);
+    final crowd = vm.crowd(r);
     final style = styleOf(r.type);
     return Card(
       key: Key('feed-${r.vehicleName}'),
@@ -145,8 +145,12 @@ class LowDataFeed extends StatelessWidget {
                         ]),
                   key: Key('feed-status-${r.vehicleName}'),
                   style: const TextStyle(color: kMuted, fontSize: 13)),
-              if (seat != null)
-                Text(context.tr(seat.status.label),
+              if (crowd != null)
+                Text(
+                    crowd.isPrediction
+                        ? context.tr('Seats: likely {} (predicted)',
+                            [context.tr(crowd.status.label)])
+                        : context.tr(crowd.status.label),
                     style: const TextStyle(color: kMuted, fontSize: 12)),
             ]),
           ),
