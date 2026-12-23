@@ -30,6 +30,10 @@ class FakePhone implements CommunityRepo {
       });
 
   @override
+  Future<CommunityEntry?> get(String collection, String id) async =>
+      server.of(collection)[id];
+
+  @override
   Future<void> put(String collection, CommunityEntry entry) async {
     if (server.refuses) throw Exception('permission-denied');
     server.of(collection)[entry.id] = entry;

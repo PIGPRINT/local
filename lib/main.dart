@@ -11,6 +11,7 @@ import 'package:sajilyatra/repository/crowd_history_store.dart';
 import 'package:sajilyatra/repository/eta_log_store.dart';
 import 'package:sajilyatra/repository/fare_data_store.dart';
 import 'package:sajilyatra/repository/leave_alert_store.dart';
+import 'package:sajilyatra/repository/lost_found_store.dart';
 import 'package:sajilyatra/repository/low_data_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
 import 'package:sajilyatra/repository/suggestions_store.dart';
@@ -84,6 +85,7 @@ Future<void> startUp() async {
   await StopPinStore.instance.load();
   await RoadAlertStore.instance.load();
   await TripRatingStore.instance.load();
+  await LostFoundStore.instance.load();
   PanicService.instance.start();
   await LeaveAlertStore.instance.load();
   LeaveAlertStore.instance.onOpenTrip = (route) =>

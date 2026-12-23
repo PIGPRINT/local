@@ -21,6 +21,9 @@ abstract class CommunityRepo {
   /// waits and is sent later.
   Future<void> put(String collection, CommunityEntry entry);
 
+  /// One entry by its id, or null.
+  Future<CommunityEntry?> get(String collection, String id);
+
   static CommunityRepo current() =>
       Firebase.apps.isNotEmpty ? FirestoreCommunityRepo() : LocalCommunityRepo();
 }
@@ -53,6 +56,9 @@ class LocalCommunityRepo implements CommunityRepo {
 
   @override
   Future<void> put(String collection, CommunityEntry entry) async {}
+
+  @override
+  Future<CommunityEntry?> get(String collection, String id) async => null;
 }
 
 /// Firestore, one collection per kind of entry (rules: firestore.rules).
@@ -92,8 +98,9 @@ class FirestoreCommunityRepo implements CommunityRepo {
 
   /// Null for a document that is not in the right shape.
   static CommunityEntry? _read(
-      QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+      DocumentSnapshot<Map<String, dynamic>> doc) {
     final m = doc.data();
+    if (m == null) return null;
     var at = m.remove('at');
     final by = m.remove('by');
     // Just written here: the server has not given it a time yet.
@@ -101,6 +108,11 @@ class FirestoreCommunityRepo implements CommunityRepo {
     if (at is! Timestamp || by is! String) return null;
     return CommunityEntry(doc.id, by, at.toDate(), m);
   }
+
+  @override
+  Future<CommunityEntry?> get(String collection, String id) async => _read(
+      await _db.collection(collection).doc(id).get().timeout(
+          const Duration(seconds: 15)));
 
   @override
   Future<void> put(String collection, CommunityEntry entry) => _db

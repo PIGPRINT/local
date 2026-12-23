@@ -5,6 +5,7 @@ import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/model/trip_record_model.dart';
 import 'package:sajilyatra/repository/trip_history_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
+import 'package:sajilyatra/view/community/lost_found_screen.dart';
 import 'package:sajilyatra/view/community/rate_trip.dart';
 import 'package:sajilyatra/view/tracking/widgets/vehicle_marker.dart';
 import 'package:sajilyatra/view/widgets/sajil_vehicle_icons.dart';
@@ -59,7 +60,20 @@ class ActivityTab extends StatelessWidget {
               context.tr('Your previous trips.'),
               style: const TextStyle(color: kMuted),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const Key('lost-found'),
+              onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const LostFoundScreen())),
+              icon: const Icon(Icons.backpack_outlined),
+              label: Text(context.tr('Lost and found')),
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: kText,
+                  side: const BorderSide(color: kBorder, width: 1.5),
+                  minimumSize: const Size.fromHeight(46)),
+            ),
+            const SizedBox(height: 12),
             if (now != null && live.boardedAt != null) ...[
               _TripCard(
                 key: const Key('trip-live'),
