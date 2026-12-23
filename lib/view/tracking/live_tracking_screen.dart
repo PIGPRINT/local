@@ -8,6 +8,7 @@ import 'package:sajilyatra/view/fare/fare_checker_screen.dart';
 import 'package:sajilyatra/view/assistant/assistant_screen.dart';
 import 'package:sajilyatra/model/route_directory_model.dart';
 import 'package:sajilyatra/view/routes/route_finder_screen.dart';
+import 'package:sajilyatra/view/tracking/eta_planner_screen.dart';
 import 'package:sajilyatra/model/favourite_model.dart';
 import 'package:sajilyatra/model/offline_map_model.dart';
 import 'package:sajilyatra/model/nearby_stops_model.dart';
@@ -18,6 +19,7 @@ import 'package:sajilyatra/view/tracking/widgets/low_data_feed.dart';
 import 'package:sajilyatra/model/stop_safety_model.dart';
 import 'package:sajilyatra/repository/stop_safety_store.dart';
 import 'package:sajilyatra/repository/sos_service.dart';
+import 'package:sajilyatra/repository/weather_now_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
 import 'package:sajilyatra/view/tracking/widgets/stop_marker.dart';
 import 'package:sajilyatra/view/tracking/widgets/stop_sheet.dart';
@@ -97,6 +99,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     if (only != null) {
       _vm.hiddenTypes.addAll(VehicleType.values.where((t) => t != only));
     }
+    WeatherNow.instance.refresh(); // for the arrival times
     _locate();
     final plate = widget.selectPlate;
     if (plate != null) {
@@ -132,7 +135,8 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: kBg,
-      builder: (_) => StopSheet(stop: stop, store: StopSafetyStore.instance),
+      builder: (_) => StopSheet(
+          stop: stop, store: StopSafetyStore.instance, vehicles: _vm),
     );
   }
 
@@ -361,6 +365,23 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         TripShareService.instance.boarded == null
                             ? const SizedBox.shrink()
                             : const SosButton(),
+                  ),
+                ),
+                Positioned(
+                  right: 12,
+                  bottom: 124,
+                  child: FloatingActionButton.small(
+                    heroTag: 'eta-planner',
+                    backgroundColor: kBg,
+                    foregroundColor: kText,
+                    tooltip: context.tr('Plan arrival time'),
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const EtaPlannerScreen(),
+                      ),
+                    ),
+                    child: const Icon(Icons.query_stats_outlined),
                   ),
                 ),
                 Positioned(

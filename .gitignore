@@ -54,3 +54,5 @@ app.*.map.json
 
 # AI assistant secrets (address + password), never commit
 ai_secrets.json
+# Local API credentials used with --dart-define-from-file
+secrets.local.json
