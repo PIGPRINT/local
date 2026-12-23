@@ -20,6 +20,16 @@ class VehicleStatus {
     required this.updatedAt,
   });
 
+  VehicleStatus at(LatLng place) => VehicleStatus(
+        position: place,
+        speedKmh: speedKmh,
+        headingDeg: headingDeg,
+        nextStop: nextStop,
+        thenStops: thenStops,
+        etaMinutes: etaMinutes,
+        updatedAt: updatedAt,
+      );
+
   bool get isStanding => speedKmh == 0;
 
   String get headingLabel {
