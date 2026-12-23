@@ -3,15 +3,18 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sajilyatra/model/stop_safety_model.dart';
+import 'package:sajilyatra/repository/stop_rating_store.dart';
 
 /// Lighting and crowd tags for each stop, updated by the user's ratings.
 ///
-/// shortcut: [seeds] is sample data, not a survey of real stops, and the only
-/// ratings are this user's own (one latest rating per stop, averaged with
-/// the seed). When there is a backend, load the combined votes of every user
-/// here instead.
+/// The lighting follows everybody's ratings (US 7.5).
+/// shortcut: [seeds] is sample data, not a survey of real stops, and the crowd
+/// tag only knows this user's own rating.
 class StopSafetyStore extends ChangeNotifier {
+  StopSafetyStore({StopRatingStore? ratings})
+      : ratings = ratings ?? StopRatingStore.instance;
   static final instance = StopSafetyStore();
+  final StopRatingStore ratings;
   static const _key = 'stop_ratings';
 
   static const seeds = <String, StopTags>{
@@ -33,14 +36,18 @@ class StopSafetyStore extends ChangeNotifier {
 
   StopTags? myRating(String stop) => _mine[stop];
 
-  /// The tags shown for [stop]: the seed, moved by the user's rating.
+  /// The tags shown for [stop]: the seed, moved by the ratings.
   StopTags tagsFor(String stop) {
     final seed = _seed(stop);
     final mine = _mine[stop];
-    if (mine == null) return seed;
+    final light = [
+      ...ratings.lightingVotes(stop),
+      // A guest's rating is only here; a shared one is already counted.
+      if (mine != null && ratings.myRating(stop) == null) mine.lighting,
+    ];
     return StopTags(
-      blendLevel(Lighting.values, seed.lighting, [mine.lighting]),
-      blendLevel(Crowd.values, seed.crowd, [mine.crowd]),
+      blendLevel(Lighting.values, seed.lighting, light),
+      blendLevel(Crowd.values, seed.crowd, [?mine?.crowd]),
     );
   }
 

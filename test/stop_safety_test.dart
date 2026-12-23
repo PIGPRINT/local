@@ -145,8 +145,12 @@ void main() {
       expect(find.text('Fairly lit'), findsWidgets);
       expect(find.text('Not rated safe'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Well lit'));
-      await tester.pump();
+      for (final star in ['lighting-5', 'shelter-2', 'seating-3']) {
+        await tester.ensureVisible(find.byKey(Key('star-$star')));
+        await tester.tap(find.byKey(Key('star-$star')));
+        await tester.pump();
+      }
+      await tester.ensureVisible(find.widgetWithText(ChoiceChip, 'Busy'));
       await tester.tap(find.widgetWithText(ChoiceChip, 'Busy'));
       await tester.pump();
       await tester.ensureVisible(find.text('Save rating'));
@@ -155,7 +159,7 @@ void main() {
 
       expect(store.tagsFor('Kalimati').isSafe, isTrue);
       expect(find.text('Safe stop'), findsOneWidget);
-      expect(find.text('Thanks. Your rating updates this stop.'), findsOneWidget);
+      expect(find.text('Saved on this phone. Sign up to share your ratings.'), findsOneWidget);
     });
   });
 }
