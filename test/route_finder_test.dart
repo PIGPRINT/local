@@ -43,7 +43,9 @@ void main() {
       _r('C', ['Ratnapark', 'Putalisadak', 'Kalanki']),
     ];
     final m = findRoutes(routes, 'ratnapark', 'Kalanki');
-    expect(m.map((x) => x.route.name), ['A', 'C']); // A is 1 stop, C is 2
+    // B only lists Kalanki before Ratnapark, so it takes you on its way back.
+    expect(m.map((x) => x.route.name), ['A', 'B', 'C']);
+    expect(m[1].route.stops[m[1].fromIndex].name, 'Ratnapark');
     expect(findRoutes(routes, 'Balkhu', 'Putalisadak'), isEmpty);
   });
 }

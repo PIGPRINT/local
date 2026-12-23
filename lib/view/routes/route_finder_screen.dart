@@ -26,7 +26,7 @@ List<RouteMatch> findRoutes(
     List<DirectoryRoute> routes, String from, String to) {
   final a = from.trim().toLowerCase(), b = to.trim().toLowerCase();
   final out = <RouteMatch>[];
-  for (final r in routes) {
+  for (final r in bothWays(routes)) {
     final i = r.stops.indexWhere((s) => s.name.toLowerCase() == a);
     if (i < 0) continue;
     final j = r.stops.indexWhere((s) => s.name.toLowerCase() == b, i + 1);

@@ -69,6 +69,20 @@ void main() {
     }
   });
 
+  test('the way back works too', () {
+    final found = planJourneys(_routes, from: 'Bhaktapur', to: 'Kalanki');
+    expect(found, isNotEmpty);
+    for (final j in found) {
+      expect(j.legs.first.from, 'Bhaktapur');
+      expect(j.legs.last.to, 'Kalanki');
+      // The line drawn runs from the boarding stop to the alighting stop.
+      for (final l in j.rides) {
+        final first = l.route!.stops.firstWhere((s) => s.name == l.from);
+        expect(const Distance()(l.points.first, first.position), lessThan(100));
+      }
+    }
+  });
+
   test('standing at the stop adds no walking step', () {
     final found = planJourneys(_routes,
         start: BusRoute.all.first.stops.first.position, to: 'Bhaktapur');
@@ -79,7 +93,6 @@ void main() {
   });
 
   test('nothing is offered when no vehicle goes that way', () {
-    expect(planJourneys(_routes, from: 'Bhaktapur', to: 'Kalanki'), isEmpty);
     expect(planJourneys(_routes, from: 'Kalanki', to: 'Nowhere'), isEmpty);
   });
 
