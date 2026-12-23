@@ -49,5 +49,23 @@ service cloud.firestore {
         && text(request.resource.data.name, 3, 40)
         && place(request.resource.data);
     }
+
+    // US 7.2: road alerts, and "is it still there?" (one answer per person)
+    match /road_alerts/{id} {
+      allow read: if true;
+      allow create, update: if mine(id, ['kind', 'lat', 'lng', 'note', 'seen'])
+        && request.resource.data.kind in
+          ['construction', 'closure', 'accident', 'chakkaJam']
+        && place(request.resource.data)
+        && text(request.resource.data.note, 0, 120)
+        && request.resource.data.seen is int;
+    }
+    match /road_alert_votes/{id} {
+      allow read: if true;
+      allow create, update: if mine(id, ['alert', 'still', 'seen'])
+        && id == request.auth.uid + '_' + request.resource.data.alert
+        && request.resource.data.still is bool
+        && request.resource.data.seen is int;
+    }
   }
 }

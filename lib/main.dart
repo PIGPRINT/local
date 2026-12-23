@@ -23,6 +23,7 @@ import 'package:sajilyatra/repository/favourites_store.dart';
 import 'package:sajilyatra/repository/panic_service.dart';
 import 'package:sajilyatra/repository/overcharge_report_store.dart';
 import 'package:sajilyatra/repository/report_store.dart';
+import 'package:sajilyatra/repository/road_alert_store.dart';
 import 'package:sajilyatra/repository/stop_pin_store.dart';
 import 'package:sajilyatra/repository/stop_safety_store.dart';
 import 'package:sajilyatra/repository/panic_settings.dart';
@@ -80,6 +81,7 @@ Future<void> startUp() async {
   await OverchargeReportStore.instance.load();
   await StopSafetyStore.instance.load();
   await StopPinStore.instance.load();
+  await RoadAlertStore.instance.load();
   PanicService.instance.start();
   await LeaveAlertStore.instance.load();
   LeaveAlertStore.instance.onOpenTrip = (route) =>

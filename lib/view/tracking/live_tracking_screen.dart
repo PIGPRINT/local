@@ -19,6 +19,8 @@ import 'package:sajilyatra/view/tracking/widgets/low_data_feed.dart';
 import 'package:sajilyatra/model/stop_safety_model.dart';
 import 'package:sajilyatra/repository/stop_pin_store.dart';
 import 'package:sajilyatra/repository/stop_safety_store.dart';
+import 'package:sajilyatra/repository/road_alert_store.dart';
+import 'package:sajilyatra/view/community/road_alerts.dart';
 import 'package:sajilyatra/view/community/suggest_stop.dart';
 import 'package:sajilyatra/repository/sos_service.dart';
 import 'package:sajilyatra/repository/weather_now_store.dart';
@@ -103,6 +105,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     }
     WeatherNow.instance.refresh(); // for the arrival times
     StopPinStore.instance.connect();
+    RoadAlertStore.instance.connect();
     _locate();
     final plate = widget.selectPlate;
     if (plate != null) {
@@ -255,6 +258,15 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const SizedBox(height: 12),
           ListTile(
+            key: const Key('report-alert'),
+            leading: const Icon(Icons.warning_amber_rounded, color: alertColor),
+            title: Text(context.tr('Report a road alert')),
+            onTap: () {
+              Navigator.pop(sheet);
+              reportRoadAlert(context, _map.camera.center);
+            },
+          ),
+          ListTile(
             key: const Key('suggest-stop'),
             leading: const Icon(Icons.add_location_alt_outlined, color: kViolet),
             title: Text(context.tr('Suggest a stop')),
@@ -348,6 +360,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                     _vm,
                     StopSafetyStore.instance,
                     StopPinStore.instance,
+                    RoadAlertStore.instance,
                   ]),
                   builder: (context, _) => _buildMap(),
                 ),
@@ -636,6 +649,27 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   ),
                 ),
               ),
+        ]),
+        // US 7.2: trouble on the road, on top of everything else.
+        MarkerLayer(markers: [
+          for (final a in RoadAlertStore.instance.active)
+            Marker(
+              point: a.position,
+              width: 36,
+              height: 36,
+              child: GestureDetector(
+                key: Key('alert-${a.id}'),
+                onTap: () => showRoadAlert(context, a),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: alertColor,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: Icon(alertIcon(a.kind), color: Colors.white, size: 20),
+                ),
+              ),
+            ),
         ]),
         const RichAttributionWidget(
           alignment: AttributionAlignment.bottomLeft,
