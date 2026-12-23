@@ -15,6 +15,7 @@ import 'package:sajilyatra/view/home/tips_card.dart';
 import 'package:sajilyatra/view/profile/profile_icon_button.dart';
 import 'package:sajilyatra/view/profile/profile_settings_screen.dart';
 import 'package:sajilyatra/view/safety/sos_button.dart';
+import 'package:sajilyatra/view/scan/scan_vehicle_screen.dart';
 import 'package:sajilyatra/view/tracking/live_tracking_screen.dart';
 import 'package:sajilyatra/view/tracking/vehicle_choice_screen.dart';
 import 'package:sajilyatra/view/widgets/sajil_brand.dart';
@@ -177,6 +178,30 @@ class HomeTab extends StatelessWidget {
                   const SizedBox(height: 14),
                   _AskCard(onTap: () => Navigator.push(context,
                       MaterialPageRoute(builder: (_) => const AssistantScreen()))),
+                  const SizedBox(height: 10),
+                  ListTile(
+                    key: const Key('scan-vehicle'),
+                    tileColor: kCard,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: const BorderSide(color: kBorder, width: 1.5),
+                    ),
+                    leading: const Icon(Icons.document_scanner_outlined,
+                        color: kViolet),
+                    title: Text(context.tr('Scan a vehicle'),
+                        style: const TextStyle(
+                            color: kText,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700)),
+                    subtitle: Text(
+                        context.tr('Photo of the plate: route, driver, fares'),
+                        style: const TextStyle(color: kMuted, fontSize: 12)),
+                    trailing: const Icon(Icons.chevron_right, color: kMuted),
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const ScanVehicleScreen())),
+                  ),
                   if (last != null && riding == null) ...[
                     const SizedBox(height: 14),
                     ActionChip(

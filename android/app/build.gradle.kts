@@ -47,6 +47,11 @@ kotlin {
     }
 }
 
+dependencies {
+    // Reads Nepali letters on number plates (US 3.7).
+    implementation("com.google.mlkit:text-recognition-devanagari:16.0.1")
+}
+
 flutter {
     source = "../.."
 }
