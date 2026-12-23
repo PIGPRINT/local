@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:sajilyatra/model/bus_route_model.dart';
+import 'package:sajilyatra/model/road_match_model.dart';
 import 'package:sajilyatra/model/vehicle_status_model.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
 import 'package:sajilyatra/repository/vehicle_repo.dart';
@@ -27,7 +28,13 @@ class LiveTrackingViewModel extends ChangeNotifier {
   }) : routes = routes ?? BusRoute.all {
     final repo = repository ?? SimulatedVehicleRepository();
     for (final r in this.routes) {
-      _subs.add(repo.watch(r).listen((s) {
+      final snap = SnapToRoad(r);
+      _subs.add(repo.watch(r).listen((raw) {
+        // US 3.5: on the road, not where GPS drift puts it. A reading that
+        // jumps too far leaves the vehicle where it was.
+        final place =
+            snap.add(raw.position, raw.updatedAt) ?? statuses[r]?.position;
+        final s = place == null ? raw : raw.at(place);
         bearings[r] = nextBearing(statuses[r], s, bearings[r]);
         statuses[r] = s;
         TripShareService.instance.onStatus(r, s); // keeps a shared trip up to date

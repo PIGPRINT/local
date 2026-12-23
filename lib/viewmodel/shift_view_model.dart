@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:sajilyatra/l10n/app_language.dart';
 import 'package:sajilyatra/model/bus_route_model.dart';
+import 'package:sajilyatra/model/road_match_model.dart';
 import 'package:sajilyatra/model/shift_model.dart';
 import 'package:sajilyatra/repository/shift_repo.dart';
 import 'package:sajilyatra/repository/shift_repo_impl.dart';
@@ -53,8 +54,13 @@ class ShiftViewModel extends ChangeNotifier {
     shift = s;
     broadcastCount = 0;
     lastPoint = null;
+    final snap = SnapToRoad(route);
     _sub = _repository.watchPoints().listen(
-      (p) {
+      (raw) {
+        // US 3.5: passengers get the place on the road, not the GPS drift.
+        final place = snap.add(raw.position, raw.time);
+        if (place == null) return;
+        final p = BroadcastPoint(place, raw.speedKmh, raw.time);
         _repository.broadcast(s, p);
         lastPoint = p;
         broadcastCount++;
