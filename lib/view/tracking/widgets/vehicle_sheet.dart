@@ -4,6 +4,9 @@ import 'package:sajilyatra/constants/app_colors.dart';
 import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/model/crowd_prediction_model.dart';
 import 'package:sajilyatra/model/vehicle_status_model.dart';
+import 'package:sajilyatra/repository/trip_rating_store.dart';
+import 'package:sajilyatra/view/community/rate_trip.dart';
+import 'package:sajilyatra/view/community/star_rating.dart';
 import 'package:sajilyatra/view/safety/report_screen.dart';
 import 'package:sajilyatra/view/tracking/widgets/favourite_button.dart';
 import 'package:sajilyatra/view/tracking/widgets/stat_card.dart';
@@ -70,6 +73,14 @@ class VehicleSheet extends StatelessWidget {
                 ),
                 FavouriteButton(route: route),
               ],
+            ),
+            const SizedBox(height: 8),
+            // US 7.3: what other passengers say about this vehicle.
+            ListenableBuilder(
+              listenable: TripRatingStore.instance,
+              builder: (context, _) => RatingLine(
+                  summary: TripRatingStore.instance.forVehicle(route.plate),
+                  labels: tripQuestionLabels),
             ),
             const SizedBox(height: 14),
             if (s == null)

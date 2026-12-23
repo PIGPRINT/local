@@ -5,6 +5,7 @@ import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/model/trip_record_model.dart';
 import 'package:sajilyatra/repository/trip_history_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
+import 'package:sajilyatra/view/community/rate_trip.dart';
 import 'package:sajilyatra/view/tracking/widgets/vehicle_marker.dart';
 import 'package:sajilyatra/view/widgets/sajil_vehicle_icons.dart';
 
@@ -101,6 +102,7 @@ class ActivityTab extends StatelessWidget {
                     '${context.tr(t.vehicleName)} · ${context.tr(t.from)} → ${context.tr(t.to)}',
                 line: '${_day(t.boardedAt)}, ${_hhmm(t.boardedAt)}',
                 chip: _duration(context, t),
+                footer: RateTripButton(trip: t), // US 7.3
               ),
               const SizedBox(height: 10),
             ],
@@ -123,12 +125,14 @@ class _TripCard extends StatelessWidget {
   final String title;
   final String line;
   final String chip;
+  final Widget? footer;
   const _TripCard({
     super.key,
     required this.type,
     required this.title,
     required this.line,
     required this.chip,
+    this.footer,
   });
 
   @override
@@ -171,6 +175,7 @@ class _TripCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(line, style: const TextStyle(color: kMuted, fontSize: 12)),
+                ?footer,
               ],
             ),
           ),

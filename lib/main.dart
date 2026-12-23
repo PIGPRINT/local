@@ -17,6 +17,7 @@ import 'package:sajilyatra/repository/suggestions_store.dart';
 import 'package:sajilyatra/repository/tips_store.dart';
 import 'package:sajilyatra/repository/travel_preferences.dart';
 import 'package:sajilyatra/repository/trip_history_store.dart';
+import 'package:sajilyatra/repository/trip_rating_store.dart';
 import 'package:sajilyatra/repository/shift_history_store.dart';
 import 'package:sajilyatra/repository/route_directory_store.dart';
 import 'package:sajilyatra/repository/favourites_store.dart';
@@ -82,6 +83,7 @@ Future<void> startUp() async {
   await StopSafetyStore.instance.load();
   await StopPinStore.instance.load();
   await RoadAlertStore.instance.load();
+  await TripRatingStore.instance.load();
   PanicService.instance.start();
   await LeaveAlertStore.instance.load();
   LeaveAlertStore.instance.onOpenTrip = (route) =>

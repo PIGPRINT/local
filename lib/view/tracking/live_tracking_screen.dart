@@ -20,6 +20,7 @@ import 'package:sajilyatra/model/stop_safety_model.dart';
 import 'package:sajilyatra/repository/stop_pin_store.dart';
 import 'package:sajilyatra/repository/stop_safety_store.dart';
 import 'package:sajilyatra/repository/road_alert_store.dart';
+import 'package:sajilyatra/repository/trip_rating_store.dart';
 import 'package:sajilyatra/view/community/road_alerts.dart';
 import 'package:sajilyatra/view/community/suggest_stop.dart';
 import 'package:sajilyatra/repository/sos_service.dart';
@@ -106,6 +107,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     WeatherNow.instance.refresh(); // for the arrival times
     StopPinStore.instance.connect();
     RoadAlertStore.instance.connect();
+    TripRatingStore.instance.connect();
     _locate();
     final plate = widget.selectPlate;
     if (plate != null) {
