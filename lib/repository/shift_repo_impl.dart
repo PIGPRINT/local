@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:sajilyatra/l10n/app_language.dart';
 import 'package:sajilyatra/model/shift_model.dart';
+import 'package:sajilyatra/repository/phone_gps.dart';
 import 'package:sajilyatra/repository/shift_repo.dart';
 
 /// Real phone GPS. The broadcast only stores points in memory because there is
@@ -41,7 +42,7 @@ class GeolocatorShiftRepository implements ShiftRepository {
             ),
           )
         : const LocationSettings(accuracy: common, distanceFilter: 10);
-    return Geolocator.getPositionStream(locationSettings: settings).map(
+    return PhoneGps.instance.watch(background: settings).map(
       (p) => BroadcastPoint(
         LatLng(p.latitude, p.longitude),
         p.speed * 3.6, // m/s to km/h

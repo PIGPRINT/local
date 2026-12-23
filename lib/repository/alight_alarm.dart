@@ -7,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:sajilyatra/l10n/app_language.dart';
 import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/repository/location_repo.dart';
+import 'package:sajilyatra/repository/phone_gps.dart';
 
 /// Makes the phone ring and vibrate (AlarmPlayer.kt). It stops by itself after
 /// a minute.
@@ -99,7 +100,8 @@ class AlightAlarm extends ChangeNotifier {
           )
         : const LocationSettings(
             accuracy: LocationAccuracy.high, distanceFilter: 10);
-    return Geolocator.getPositionStream(locationSettings: settings)
+    return PhoneGps.instance
+        .watch(background: settings)
         .map((p) => LatLng(p.latitude, p.longitude));
   }
 }

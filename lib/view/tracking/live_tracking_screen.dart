@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:sajilyatra/repository/location_repo.dart';
+import 'package:sajilyatra/repository/phone_gps.dart';
 import 'package:sajilyatra/view/fare/fare_checker_screen.dart';
 import 'package:sajilyatra/view/assistant/assistant_screen.dart';
 import 'package:sajilyatra/model/route_directory_model.dart';
@@ -545,9 +546,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       } catch (_) {} // the map is not on screen (low-data mode)
     }
     if (widget.location != null) return;
-    _moves = Geolocator.getPositionStream(
-            locationSettings: const LocationSettings(distanceFilter: 10))
-        .listen((p) {
+    _moves = PhoneGps.instance.watch().listen((p) {
       if (mounted) setState(() => _me = LatLng(p.latitude, p.longitude));
     }, onError: (_) {});
   }
