@@ -1,0 +1,13 @@
+name: sajil_yatra_loader_example
+description: Try the Sajil Yatra loading animation.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.4.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  sajil_yatra_loader:
+    path: ../

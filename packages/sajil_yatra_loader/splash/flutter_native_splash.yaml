@@ -1,0 +1,28 @@
+# Native splash for Sajil Yatra (shown by Android / iOS before Flutter starts).
+# It shows the EMPTY marigold tile, at exactly the size and place where the
+# Flutter loading animation then draws स and the dot, so the handover is seamless.
+#
+# 1. Copy splash_tile.png and splash_tile_android12.png into your app at
+#    assets/splash/
+# 2. Put this file in your app's root folder (next to pubspec.yaml).
+# 3. Add flutter_native_splash to dev_dependencies and run:
+#      dart run flutter_native_splash:create
+#
+# The images are made for SajilYatraLoader's default size (120). If you change
+# the loader size, the tile must be (size x 4) px wide; ask to regenerate them.
+
+flutter_native_splash:
+  # Android up to 11, and iOS
+  color: "#F3EEE2"
+  image: assets/splash/splash_tile.png            # 480 px = 120 dp at 4x
+  color_dark: "#0F4C5C"
+  image_dark: assets/splash/splash_tile.png
+
+  # Android 12 and newer (configured separately)
+  android_12:
+    color: "#F3EEE2"
+    image: assets/splash/splash_tile_android12.png  # 1152 px, tile inside the 768 px circle
+    color_dark: "#0F4C5C"
+    image_dark: assets/splash/splash_tile_android12.png
+
+  web: false

@@ -1,0 +1,18 @@
+name: sajil_yatra_loader
+description: >-
+  Animated loading screen for the Sajil Yatra app. The स. logo draws itself,
+  breathes while the app loads, then fades into the first page.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.4.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

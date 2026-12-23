@@ -1,0 +1,22 @@
+name: sajil_ride_card
+description: >-
+  Home screen "Rides" card for Sajil Yatra, with the watercolor tempo,
+  microbus and bus grouped on the right.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.4.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - assets/
