@@ -71,6 +71,22 @@ class DirectoryRoute {
   }
 }
 
+/// Every route plus its way back: vehicles here run in both directions.
+List<DirectoryRoute> bothWays(List<DirectoryRoute> routes) => [
+      for (final r in routes) ...[
+        r,
+        DirectoryRoute(
+          name: r.name,
+          from: r.to,
+          to: r.from,
+          plate: r.plate,
+          operator: r.operator,
+          type: r.type,
+          stops: r.stops.reversed.toList(),
+        ),
+      ],
+    ];
+
 /// The saved directory: the routes and when they were last refreshed.
 class RouteDirectory {
   final DateTime updatedAt;

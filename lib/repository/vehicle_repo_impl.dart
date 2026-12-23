@@ -5,7 +5,8 @@ import 'package:sajilyatra/model/bus_route_model.dart';
 import 'package:sajilyatra/model/vehicle_status_model.dart';
 import 'package:sajilyatra/repository/vehicle_repo.dart';
 
-/// Fake bus that drives along the roads of a [BusRoute] forever, pausing at each stop.
+/// Fake bus that drives the roads of a [BusRoute] there and back forever,
+/// pausing at each stop.
 /// Replace with a real (Firebase / API) repository exposing the same
 /// `watch` method when a backend exists.
 class SimulatedVehicleRepository implements VehicleRepository {
@@ -38,6 +39,7 @@ class SimulatedVehicleRepository implements VehicleRepository {
       stopAt.add(cum.last);
     }
 
+    var stops = route.stops; // in the order of the current direction
     final dt = tick.inMilliseconds / 1000 * timeScale;
     var traveled = 0.0;
     var next = 1; // index of the next stop
@@ -47,20 +49,32 @@ class SimulatedVehicleRepository implements VehicleRepository {
 
     while (true) {
       var speed = 0.0;
+      var drive = false;
       if (dwell > 0) {
         dwell--;
       } else if (traveled >= stopAt.last) {
-        // Waited at the last stop: start over, waiting at the first one too.
+        // Waited at the end of the line: turn round and drive back.
+        final total = cum.last;
+        final backPts = pts.reversed.toList();
+        final backCum = [for (final c in cum.reversed) total - c];
+        final backStopAt = [for (final m in stopAt.reversed) total - m];
+        pts.setAll(0, backPts);
+        cum.setAll(0, backCum);
+        stopAt.setAll(0, backStopAt);
+        stops = stops.reversed.toList();
         traveled = 0;
         next = 1;
         seg = 0;
-        dwell = stopTicks - 1;
+        drive = true;
       } else {
+        drive = true;
+      }
+      if (drive) {
         speed = 18 + 8 * sin(t / 6); // 10..26 km/h
         traveled += speed / 3.6 * dt;
         if (traveled >= stopAt[next]) {
           traveled = stopAt[next];
-          if (next < route.stops.length - 1) next++;
+          if (next < stops.length - 1) next++;
           speed = 0; // it has arrived
           dwell = stopTicks - 1; // this update is the first one standing
         }
@@ -83,8 +97,8 @@ class SimulatedVehicleRepository implements VehicleRepository {
         ),
         speedKmh: speed,
         headingDeg: (_distance.bearing(a, b) + 360) % 360,
-        nextStop: route.stops[next],
-        thenStops: route.stops.skip(next + 1).take(3).toList(),
+        nextStop: stops[next],
+        thenStops: stops.skip(next + 1).take(3).toList(),
         etaMinutes: (remainingKm / max(speed, 12) * 60).ceil(),
         updatedAt: DateTime.now(),
       );

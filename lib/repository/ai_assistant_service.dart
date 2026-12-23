@@ -75,7 +75,8 @@ class AssistantException implements Exception {
 /// The facts the AI may use: every route with its stops, and the fare table.
 /// Kept short so it stays well inside the free limits.
 String buildAssistantContext({List<BusRoute>? routes}) {
-  final b = StringBuffer('ROUTES (name, vehicle, from -> to, stops in order):\n');
+  final b = StringBuffer('ROUTES (name, vehicle, from -> to, stops in order; '
+      'every vehicle also runs the way back):\n');
   for (final r in routes ?? BusRoute.all) {
     b.writeln('- ${r.vehicleName}, ${r.type.label}, ${r.from} -> ${r.to}: '
         '${r.stops.map((s) => s.name).join(', ')}');
