@@ -10,6 +10,7 @@ import 'package:sajilyatra/repository/emergency_contacts_store.dart';
 import 'package:sajilyatra/repository/crowd_history_store.dart';
 import 'package:sajilyatra/repository/eta_log_store.dart';
 import 'package:sajilyatra/repository/fare_data_store.dart';
+import 'package:sajilyatra/repository/leave_alert_store.dart';
 import 'package:sajilyatra/repository/low_data_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
 import 'package:sajilyatra/repository/suggestions_store.dart';
@@ -26,7 +27,11 @@ import 'package:sajilyatra/repository/panic_settings.dart';
 import 'package:sajilyatra/repository/profile_store.dart';
 import 'package:sajilyatra/view/home.dart';
 import 'package:sajilyatra/view/authentication/language_select.dart';
+import 'package:sajilyatra/view/tracking/live_tracking_screen.dart';
 import 'package:sajilyatra/view/tracking/widgets/alight_alarm_widgets.dart';
+
+/// Lets a tapped notification open a screen.
+final _navigator = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -71,6 +76,11 @@ Future<void> startUp() async {
   await OverchargeReportStore.instance.load();
   await StopSafetyStore.instance.load();
   PanicService.instance.start();
+  await LeaveAlertStore.instance.load();
+  LeaveAlertStore.instance.onOpenTrip = (route) =>
+      _navigator.currentState?.push(MaterialPageRoute(
+          builder: (_) => LiveTrackingScreen(selectPlate: route.plate)));
+  await LeaveAlertStore.instance.start();
 }
 
 /// One place for the app's look, built from the tokens in app_colors.dart.
@@ -101,6 +111,7 @@ class MyApp extends StatelessWidget {
       listenable: AppLanguage.instance,
       builder: (context, _) => MaterialApp(
         scaffoldMessengerKey: rootMessengerKey,
+        navigatorKey: _navigator,
         debugShowCheckedModeBanner: false,
         theme: appTheme,
         builder: (_, child) => AlightAlarmOverlay(child: child!),
