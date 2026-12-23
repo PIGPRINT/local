@@ -8,6 +8,7 @@ import 'package:sajilyatra/repository/biometric_auth.dart';
 import 'package:sajilyatra/repository/google_auth.dart';
 import 'package:sajilyatra/repository/low_data_store.dart';
 import 'package:sajilyatra/repository/suggestions_store.dart';
+import 'package:sajilyatra/view/alerts/leave_alerts_screen.dart';
 import 'package:sajilyatra/repository/tips_store.dart';
 import 'package:sajilyatra/view/authentication/logout.dart';
 import 'package:sajilyatra/view/favourites/favourites_screen.dart';
@@ -210,6 +211,13 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     icon: Icons.star_border,
                     title: context.tr('Favourites'),
                     onTap: () => _go(const FavouritesScreen()),
+                  ),
+                  _Tile(
+                    key: const Key('settings-leave-alerts'),
+                    icon: Icons.notifications_active_outlined,
+                    title: context.tr('Leave-now alerts'),
+                    subtitle: context.tr('We tell you when to leave, by the traffic'),
+                    onTap: () => _go(const LeaveAlertsScreen()),
                   ),
                   _Tile(
                     icon: Icons.map_outlined,
