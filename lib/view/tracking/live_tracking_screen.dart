@@ -17,7 +17,9 @@ import 'package:sajilyatra/view/safety/sos_button.dart';
 import 'package:sajilyatra/view/stops/nearby_stops_screen.dart';
 import 'package:sajilyatra/view/tracking/widgets/low_data_feed.dart';
 import 'package:sajilyatra/model/stop_safety_model.dart';
+import 'package:sajilyatra/repository/stop_pin_store.dart';
 import 'package:sajilyatra/repository/stop_safety_store.dart';
+import 'package:sajilyatra/view/community/suggest_stop.dart';
 import 'package:sajilyatra/repository/sos_service.dart';
 import 'package:sajilyatra/repository/weather_now_store.dart';
 import 'package:sajilyatra/repository/trip_share_service.dart';
@@ -100,6 +102,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       _vm.hiddenTypes.addAll(VehicleType.values.where((t) => t != only));
     }
     WeatherNow.instance.refresh(); // for the arrival times
+    StopPinStore.instance.connect();
     _locate();
     final plate = widget.selectPlate;
     if (plate != null) {
@@ -243,6 +246,42 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     _follow(picked.plate);
   }
 
+  // What passengers can add to the map for each other.
+  void _showCommunity() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: kBg,
+      builder: (sheet) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 12),
+          ListTile(
+            key: const Key('suggest-stop'),
+            leading: const Icon(Icons.add_location_alt_outlined, color: kViolet),
+            title: Text(context.tr('Suggest a stop')),
+            onTap: () {
+              Navigator.pop(sheet);
+              suggestStop(context, _map.camera.center);
+            },
+          ),
+          ListTile(
+            key: const Key('suggested-stops'),
+            leading: const Icon(Icons.fact_check_outlined, color: kViolet),
+            title: Text(context.tr('Confirm suggested stops')),
+            onTap: () async {
+              Navigator.pop(sheet);
+              final place = await Navigator.push<LatLng>(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const SuggestedStopsScreen()));
+              if (place != null && mounted) _map.move(place, 17);
+            },
+          ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+  }
+
   void _follow(String plate) {
     final r = _vm.routes.where((x) => x.plate == plate).firstOrNull;
     if (r != null) {
@@ -305,7 +344,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             child: Stack(
               children: [
                 ListenableBuilder(
-                  listenable: Listenable.merge([_vm, StopSafetyStore.instance]),
+                  listenable: Listenable.merge([
+                    _vm,
+                    StopSafetyStore.instance,
+                    StopPinStore.instance,
+                  ]),
                   builder: (context, _) => _buildMap(),
                 ),
                 SafeArea(
@@ -365,6 +408,18 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         TripShareService.instance.boarded == null
                             ? const SizedBox.shrink()
                             : const SosButton(),
+                  ),
+                ),
+                Positioned(
+                  right: 12,
+                  bottom: 172,
+                  child: FloatingActionButton.small(
+                    heroTag: 'community',
+                    backgroundColor: kBg,
+                    foregroundColor: kText,
+                    tooltip: context.tr('Add to the map'),
+                    onPressed: _showCommunity,
+                    child: const Icon(Icons.add_location_alt_outlined),
                   ),
                 ),
                 Positioned(
@@ -510,7 +565,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
           ]),
         // US 4.5: informal stops, in a different shape and colour.
         MarkerLayer(markers: [
-          for (final p in allStops().where((p) => p.kind == StopKind.informal))
+          for (final p in knownStops().where((p) => p.kind == StopKind.informal))
             Marker(
               point: p.position,
               width: 26,

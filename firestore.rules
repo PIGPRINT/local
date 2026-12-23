@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// Paste this in the Firebase console: Firestore Database > Rules > Publish.
+// Also turn on Authentication > Sign-in method > Anonymous: that login is how
+// the rules below know that a phone only writes in its own name.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- What the app already had -------------------------------------
+    // The app looks an account up by its phone number BEFORE any Firebase
+    // login, so these cannot ask for one yet. Nobody can list all the users,
+    // but someone who knows a number can still read that account.
+    match /users/{id} {
+      allow get, create, update, delete: if true;
+      allow list: if false;
+    }
+    match /favourites/{id} {
+      allow get, create, update: if true;
+      allow list, delete: if false;
+    }
+    match /vehicle_shifts/{id} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+
+    // ---- The community (Sprint 8) -------------------------------------
+    // Everybody can read. A phone can only write entries whose name starts
+    // with its own id, with the server's time and nothing extra in them.
+    function mine(id, fields) {
+      let d = request.resource.data;
+      return request.auth != null
+        && d.by == request.auth.uid
+        && id.matches(request.auth.uid + '_.*')
+        && d.at == request.time
+        && d.keys().hasOnly(fields.concat(['by', 'at']));
+    }
+    function text(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+    function place(d) {
+      return d.lat is number && d.lat >= -90 && d.lat <= 90
+        && d.lng is number && d.lng >= -180 && d.lng <= 180;
+    }
+
+    // US 7.1: suggested stops
+    match /stop_pins/{id} {
+      allow read: if true;
+      allow create, update: if mine(id, ['name', 'lat', 'lng'])
+        && text(request.resource.data.name, 3, 40)
+        && place(request.resource.data);
+    }
+  }
+}

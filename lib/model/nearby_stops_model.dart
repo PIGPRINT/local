@@ -20,8 +20,8 @@ class StopPoint {
   const StopPoint(this.name, this.position, this.kind, this.routes);
 }
 
-/// shortcut: demo data. Informal stops will come from community pins (US 7.1)
-/// once there is a backend; until then these few sit on the demo routes.
+/// shortcut: demo data on the demo routes. The community's own stops (US 7.1)
+/// come on top of these, see knownStops().
 const _informal = [
   ('Teku Dobhan pickup', LatLng(27.6962, 85.3053), ['Micro 12', 'Bus 21']),
   ('Thapathali gate pickup', LatLng(27.6932, 85.3168), ['Micro 12', 'Bus 21']),
