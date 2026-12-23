@@ -79,15 +79,12 @@ Future<void> startUp() async {
     TripHistoryStore.instance.load();
     ShiftHistoryStore.instance.load();
     TravelPreferences.instance.load();
+    _loadCommunity();
   });
   await RouteDirectoryStore.instance.load();
   await OverchargeReportStore.instance.load();
   await StopSafetyStore.instance.load();
-  await StopRatingStore.instance.load();
-  await StopPinStore.instance.load();
-  await RoadAlertStore.instance.load();
-  await TripRatingStore.instance.load();
-  await LostFoundStore.instance.load();
+  await _loadCommunity();
   PanicService.instance.start();
   await LeaveAlertStore.instance.load();
   LeaveAlertStore.instance.onOpenTrip = (route) =>
@@ -95,6 +92,15 @@ Future<void> startUp() async {
           builder: (_) => LiveTrackingScreen(selectPlate: route.plate)));
   await LeaveAlertStore.instance.start();
 }
+
+/// What the logged-in user shared with the others.
+Future<void> _loadCommunity() => Future.wait([
+      StopRatingStore.instance.load(),
+      StopPinStore.instance.load(),
+      RoadAlertStore.instance.load(),
+      TripRatingStore.instance.load(),
+      LostFoundStore.instance.load(),
+    ]);
 
 /// One place for the app's look, built from the tokens in app_colors.dart.
 final appTheme = ThemeData(
