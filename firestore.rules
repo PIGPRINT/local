@@ -1,6 +1,9 @@
 rules_version = '2';
 
-// Paste this in the Firebase console: Firestore Database > Rules > Publish.
+// Paste this in the Firebase console, project yatayat-1db8d (the one in
+// lib/firebase_options.dart): Firestore Database > Rules > Publish.
+// It REPLACES the rules that are there: copy those somewhere safe first, and
+// add any collection a teammate uses that is not listed here.
 // Also turn on Authentication > Sign-in method > Anonymous: that login is how
 // the rules below know that a phone only writes in its own name.
 service cloud.firestore {

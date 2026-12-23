@@ -6,6 +6,7 @@ import 'package:sajilyatra/model/community_entry.dart';
 import 'package:sajilyatra/model/nearby_stops_model.dart';
 import 'package:sajilyatra/model/suggested_stop_model.dart';
 import 'package:sajilyatra/repository/account_store.dart';
+import 'package:sajilyatra/repository/community_repo.dart';
 import 'package:sajilyatra/repository/stop_pin_store.dart';
 import 'package:sajilyatra/view/community/suggest_stop.dart';
 
@@ -63,6 +64,34 @@ void main() {
     again.connect();
     await settle();
     expect(server.of('stop_pins'), hasLength(1));
+  });
+
+  test('two people sharing one phone are two people', () async {
+    final account = AccountStore.instance;
+    addTearDown(() => account
+      ..loggedIn = false
+      ..phone = null);
+    account
+      ..loggedIn = true
+      ..phone = '9800000001';
+    final mine = StopPinStore(customRepo: LocalCommunityRepo());
+    await mine.load();
+    await mine.suggest('Gate pickup', _place);
+    await settle();
+    final first = mine.all.single;
+    expect(mine.confirmedByMe(first), isTrue);
+
+    account.phone = '9800000002';
+    await mine.load();
+    expect(mine.confirmedByMe(first), isFalse);
+    expect(mine.isMine(first.pins.single), isFalse);
+    await mine.confirm(first);
+    await settle();
+    expect(mine.all.single.pins.single.by, isNot(first.pins.single.by));
+
+    account.phone = '9800000001'; // back again: still theirs
+    await mine.load();
+    expect(mine.confirmedByMe(first), isTrue);
   });
 
   testWidgets('guests are asked to sign up; others can confirm', (tester) async {

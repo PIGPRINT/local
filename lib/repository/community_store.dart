@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sajilyatra/l10n/app_language.dart';
 import 'package:sajilyatra/model/community_entry.dart';
+import 'package:sajilyatra/repository/account_store.dart';
 import 'package:sajilyatra/repository/community_repo.dart';
 import 'package:sajilyatra/repository/panic_service.dart';
 
@@ -25,7 +26,8 @@ class CommunityStore extends ChangeNotifier {
   CommunityRepo get repo => customRepo ?? CommunityRepo.current();
   DateTime now() => (clock ?? DateTime.now)();
 
-  String get _key => 'community:$collection';
+  // Per account: what one person shared is not the next one's.
+  String get _key => 'community:$collection:${AccountStore.instance.scope}';
   static const _maxMine = 200;
 
   final _mine = <String, CommunityEntry>{};
@@ -54,10 +56,13 @@ class CommunityStore extends ChangeNotifier {
     }
   }
 
-  /// Reads the phone's copy.
+  /// Reads the phone's copy for whoever is logged in.
   Future<void> load() async {
+    final key = _key;
+    _mine.clear();
     try {
-      final raw = (await SharedPreferences.getInstance()).getString(_key);
+      final raw = (await SharedPreferences.getInstance()).getString(key);
+      if (key != _key) return; // someone else logged in meanwhile
       if (raw != null) {
         for (final m in jsonDecode(raw) as List) {
           final e = CommunityEntry.fromJson(m as Map<String, dynamic>);
@@ -67,6 +72,7 @@ class CommunityStore extends ChangeNotifier {
     } catch (e) {
       debugPrint('Could not read $collection from the phone: $e');
     }
+    _resent = false; // send this account's unsent ones too
     notifyListeners();
   }
 

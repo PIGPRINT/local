@@ -6,10 +6,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sajilyatra/model/community_entry.dart';
+import 'package:sajilyatra/repository/account_store.dart';
 
 /// Where the community's entries are shared between phones.
 abstract class CommunityRepo {
-  /// The user's random id, the same every time on this phone.
+  /// The user's random id on this phone.
   Future<String> myId();
 
   /// The newest entries. [fromServer] is false while only the phone's own
@@ -30,7 +31,7 @@ abstract class CommunityRepo {
 
 /// Used when Firebase is not running: entries stay on this phone.
 class LocalCommunityRepo implements CommunityRepo {
-  static const _key = 'community_id';
+  static String get _key => 'community_id:${AccountStore.instance.scope}';
 
   @override
   Future<String> myId() async {
