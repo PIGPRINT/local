@@ -810,4 +810,13 @@ const neStrings = <String, String>{
   'Still there': 'अझै छ',
   'It is gone': 'अब छैन',
   'Report a road alert': 'सडक समस्या खबर गर्नुहोस्',
+  '{} of 5 stars': '5 मध्ये {} तारा',
+  'No ratings yet': 'अहिलेसम्म मूल्याङ्कन छैन',
+  '1 rating': '1 मूल्याङ्कन',
+  '{} ratings': '{} मूल्याङ्कन',
+  'Cleanliness': 'सरसफाइ',
+  'Staff behaviour': 'कर्मचारीको व्यवहार',
+  'You rated this trip: {}': 'तपाईंले यो यात्रालाई दिनुभएको: {}',
+  'Rate this trip': 'यो यात्राको मूल्याङ्कन गर्नुहोस्',
+  'How was {}?': '{} कस्तो थियो?',
 };

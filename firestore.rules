@@ -37,6 +37,9 @@ service cloud.firestore {
     function text(value, min, max) {
       return value is string && value.size() >= min && value.size() <= max;
     }
+    function stars(value) {
+      return value is int && value >= 1 && value <= 5;
+    }
     function place(d) {
       return d.lat is number && d.lat >= -90 && d.lat <= 90
         && d.lng is number && d.lng >= -180 && d.lng <= 180;
@@ -66,6 +69,16 @@ service cloud.firestore {
         && id == request.auth.uid + '_' + request.resource.data.alert
         && request.resource.data.still is bool
         && request.resource.data.seen is int;
+    }
+
+    // US 7.3: ratings of rides; a ride is rated once and not changed
+    match /trip_ratings/{id} {
+      allow read: if true;
+      allow create: if mine(id, ['plate', 'safety', 'cleanliness', 'behaviour'])
+        && text(request.resource.data.plate, 1, 30)
+        && stars(request.resource.data.safety)
+        && stars(request.resource.data.cleanliness)
+        && stars(request.resource.data.behaviour);
     }
   }
 }
