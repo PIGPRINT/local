@@ -41,6 +41,19 @@ class CommunityStore extends ChangeNotifier {
   bool isMine(CommunityEntry e) => _mine.containsKey(e.id);
   Iterable<CommunityEntry> get mine => _mine.values;
 
+  /// One entry, from the phone or the server; null when it is not there or
+  /// cannot be reached.
+  Future<CommunityEntry?> find(String id) async {
+    final here = _mine[id] ?? _server[id];
+    if (here != null) return here;
+    try {
+      return await repo.get(collection, id);
+    } catch (e) {
+      debugPrint('Could not read $id from $collection: $e');
+      return null;
+    }
+  }
+
   /// Reads the phone's copy.
   Future<void> load() async {
     try {

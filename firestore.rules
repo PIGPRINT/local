@@ -80,5 +80,24 @@ service cloud.firestore {
         && stars(request.resource.data.cleanliness)
         && stars(request.resource.data.behaviour);
     }
+
+    // US 7.4: lost and found; only the person who posted can change a post
+    match /lost_items/{id} {
+      allow read: if true;
+      allow create, update: if mine(id,
+          ['found', 'what', 'route', 'date', 'contact', 'photo', 'returned'])
+        && request.resource.data.found is bool
+        && text(request.resource.data.what, 3, 80)
+        && text(request.resource.data.route, 1, 40)
+        && request.resource.data.date is int
+        && text(request.resource.data.contact, 0, 60)
+        && request.resource.data.photo is bool
+        && request.resource.data.returned is bool;
+    }
+    match /lost_photos/{id} {
+      allow get: if true;
+      allow create: if mine(id, ['photo'])
+        && text(request.resource.data.photo, 1, 600000);
+    }
   }
 }
