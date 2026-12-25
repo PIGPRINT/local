@@ -83,6 +83,7 @@ const neStrings = <String, String>{
   'Walk': 'हिँड्नुहोस्',
   'about {} min': 'लगभग {} मिनेट',
   '{} m walk': '{} मिटर हिँड्ने',
+  'Corrected to the road ({} m)': 'सडकमा मिलाइयो ({} मिटर)',
   'No walking': 'हिँड्नु पर्दैन',
   'Fastest': 'सबैभन्दा छिटो',
   'Cheapest': 'सबैभन्दा सस्तो',

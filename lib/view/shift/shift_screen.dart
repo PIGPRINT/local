@@ -259,6 +259,15 @@ class _ShiftScreenState extends State<ShiftScreen> {
                                 : '${p.position.latitude.toStringAsFixed(5)}, ${p.position.longitude.toStringAsFixed(5)} · ${context.tr('{} km/h', [p.speedKmh.round()])}',
                             style: const TextStyle(color: kText),
                           ),
+                          if (_vm.correctedMetres > 0) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              context.tr('Corrected to the road ({} m)', [
+                                _vm.correctedMetres,
+                              ]),
+                              style: const TextStyle(color: kMuted),
+                            ),
+                          ],
                         ],
                       ),
                     ),

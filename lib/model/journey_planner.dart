@@ -61,9 +61,18 @@ JourneyLeg _walk(String from, LatLng a, String to, LatLng b) {
 JourneyLeg _ride(DirectoryRoute r, int i, int j) {
   // Draw along the road where the shape is known.
   final road = BusRoute.all.where((b) => b.vehicleName == r.name).firstOrNull;
-  final points = road != null && road.stops.length == r.stops.length
-      ? [for (var k = i; k < j; k++) ...road.leg(k)]
-      : [for (var k = i; k <= j; k++) r.stops[k].position];
+  final List<LatLng> points;
+  if (road == null || road.stops.length != r.stops.length) {
+    points = [for (var k = i; k <= j; k++) r.stops[k].position];
+  } else if (road.stops[i].name == r.stops[i].name) {
+    points = [for (var k = i; k < j; k++) ...road.leg(k)];
+  } else {
+    // The way back: the same road, read from the other end.
+    final end = r.stops.length - 1;
+    points = [for (var k = end - j; k < end - i; k++) ...road.leg(k)]
+        .reversed
+        .toList();
+  }
   var metres = 0.0;
   for (var k = 1; k < points.length; k++) {
     metres += _metres(points[k - 1], points[k]);
@@ -77,7 +86,7 @@ JourneyLeg _ride(DirectoryRoute r, int i, int j) {
 
 /// Ways to get to the stop [to], from the stop [from] or from the point
 /// [start], with at most [maxRides] vehicles. Passengers may walk up to 500 m
-/// between stops. Vehicles only run in the order their stops are listed.
+/// between stops. Every vehicle also runs the way back.
 List<Journey> planJourneys(
   List<DirectoryRoute> routes, {
   String? from,
@@ -85,6 +94,7 @@ List<Journey> planJourneys(
   required String to,
   int maxRides = 3,
 }) {
+  routes = bothWays(routes);
   final stops = <String, LatLng>{
     for (final r in routes)
       for (final s in r.stops) s.name: s.position,

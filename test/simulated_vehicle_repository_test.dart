@@ -44,7 +44,19 @@ void main() {
       }
     }
     expect(waits, isNotEmpty);
-    // 30 = the last stop and then the first one, back to back.
-    expect(waits.every((w) => w == 15 || w == 30), isTrue, reason: '$waits');
+    expect(waits.every((w) => w == 15), isTrue, reason: '$waits');
+  });
+
+  test('it drives back from the end of the line', () async {
+    final route = BusRoute.kalankiKoteshwor;
+    final updates = await SimulatedVehicleRepository(
+      tick: const Duration(milliseconds: 1),
+      timeScale: 100000,
+    ).watch(route).take(250).toList();
+    final names = updates.map((u) => u.nextStop.name).toList();
+    final end = names.indexOf(route.stops.last.name);
+    final back = names.sublist(end);
+    expect(back, contains('Baneshwor'));
+    expect(back, contains(route.stops.first.name));
   });
 }

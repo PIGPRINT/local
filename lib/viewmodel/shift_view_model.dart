@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:sajilyatra/l10n/app_language.dart';
 import 'package:sajilyatra/model/bus_route_model.dart';
+import 'package:sajilyatra/model/road_snap.dart';
 import 'package:sajilyatra/model/shift_model.dart';
 import 'package:sajilyatra/repository/shift_repo.dart';
 import 'package:sajilyatra/repository/shift_repo_impl.dart';
@@ -22,6 +24,7 @@ class ShiftViewModel extends ChangeNotifier {
   Shift? shift; // non-null while a shift is running
   BroadcastPoint? lastPoint;
   int broadcastCount = 0;
+  int correctedMetres = 0; // how far the last point was moved to the road
   String? error;
   StreamSubscription<BroadcastPoint>? _sub;
 
@@ -52,9 +55,15 @@ class ShiftViewModel extends ChangeNotifier {
     final s = Shift(route, vehicle, DateTime.now());
     shift = s;
     broadcastCount = 0;
+    correctedMetres = 0;
     lastPoint = null;
+    final road = s.route.roadLine;
     _sub = _repository.watchPoints().listen(
-      (p) {
+      (raw) {
+        // US 3.5: passengers get the point on the road, not the drifted one.
+        final onRoad = snapToRoad(raw.position, road);
+        correctedMetres = const Distance()(raw.position, onRoad).round();
+        final p = BroadcastPoint(onRoad, raw.speedKmh, raw.time);
         _repository.broadcast(s, p);
         lastPoint = p;
         broadcastCount++;

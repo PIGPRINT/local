@@ -43,6 +43,21 @@ void main() {
     expect(repo.controller.hasListener, isFalse); // broadcasting stopped
   });
 
+  test('a drifted GPS point is sent on the road', () async {
+    final repo = FakeShiftRepository();
+    final vm = ShiftViewModel(repository: repo);
+    await vm.start();
+    final stop = vm.route.roadLine.first;
+    final drifted = LatLng(stop.latitude + 0.0002, stop.longitude);
+    repo.controller.add(BroadcastPoint(drifted, 18, DateTime.now()));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(vm.correctedMetres, greaterThan(0));
+    expect(repo.sent.single.position, vm.lastPoint!.position);
+    expect(repo.sent.single.position, isNot(drifted));
+    await vm.end();
+  });
+
   test('shift does not start without GPS permission', () async {
     final repo = FakeShiftRepository()..prepareError = 'Allow location';
     final vm = ShiftViewModel(repository: repo);
