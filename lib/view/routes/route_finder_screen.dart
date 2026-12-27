@@ -4,8 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sajilyatra/constants/app_colors.dart';
 import 'package:sajilyatra/l10n/app_language.dart';
 import 'package:sajilyatra/model/favourite_model.dart';
+import 'package:sajilyatra/model/destination_suggestions.dart';
 import 'package:sajilyatra/model/journey_planner.dart';
 import 'package:sajilyatra/model/route_directory_model.dart';
+import 'package:sajilyatra/repository/destination_history_store.dart';
 import 'package:sajilyatra/repository/favourites_store.dart';
 import 'package:sajilyatra/repository/location_repo.dart';
 import 'package:sajilyatra/repository/route_directory_store.dart';
@@ -56,6 +58,8 @@ class RouteFinderScreen extends StatefulWidget {
   State<RouteFinderScreen> createState() => _RouteFinderScreenState();
 }
 
+enum _FinderTab { suggested, recent, saved }
+
 class _RouteFinderScreenState extends State<RouteFinderScreen> {
   static const _recentKey = 'route_finder_recent';
   late final RouteDirectoryStore _store =
@@ -66,9 +70,11 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
   final _to = TextEditingController();
   final _fromFocus = FocusNode();
   final _toFocus = FocusNode();
-  bool _saved = false; // Recent / Saved chip
+  _FinderTab _tab = _FinderTab.suggested;
   List<String> _recent = [];
   LatLng? _here; // set once "My location" is picked
+  final _history = DestinationHistoryStore();
+  String? _lastRecordedPair;
 
   TextEditingController get _activeCtrl =>
       _fromFocus.hasFocus ? _from : _to;
@@ -77,13 +83,20 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
   void initState() {
     super.initState();
     _loadRecent();
+    _fromFocus.addListener(_focusChanged);
+    _toFocus.addListener(_focusChanged);
     _from.text = widget.from ?? '';
     _to.text = widget.to ?? '';
     // Both given: go straight to the results, with no keyboard in the way.
     if (widget.from == null || widget.to == null) _toFocus.requestFocus();
   }
 
+  void _focusChanged() {
+    if (mounted) setState(() {});
+  }
+
   Future<void> _loadRecent() async {
+    await _history.load();
     try {
       final p = await SharedPreferences.getInstance();
       if (mounted) setState(() => _recent = p.getStringList(_recentKey) ?? []);
@@ -100,6 +113,8 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
 
   @override
   void dispose() {
+    _fromFocus.removeListener(_focusChanged);
+    _toFocus.removeListener(_focusChanged);
     _from.dispose();
     _to.dispose();
     _fromFocus.dispose();
@@ -144,6 +159,7 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
     final ctrl = _activeCtrl;
     ctrl.text = name;
     ctrl.selection = TextSelection.collapsed(offset: name.length);
+    _recordPair();
     // Move on to the other box if it is still empty.
     if (identical(ctrl, _from) && _to.text.isEmpty) {
       _toFocus.requestFocus();
@@ -159,7 +175,27 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
     final a = _from.text;
     _from.text = _to.text;
     _to.text = a;
+    _lastRecordedPair = null;
+    _recordPair();
     setState(() {});
+  }
+
+  Future<void> _recordPair() async {
+    final from = _from.text.trim(), to = _to.text.trim();
+    bool isStop(String name) => _store.routes.any((route) =>
+        route.stops.any((s) => s.name.toLowerCase() == name.toLowerCase()));
+    final pair = '${from.toLowerCase()}|${to.toLowerCase()}';
+    if (from.isEmpty ||
+        to.isEmpty ||
+        from == to ||
+        pair == _lastRecordedPair ||
+        !isStop(from) ||
+        !isStop(to)) {
+      return;
+    }
+    _lastRecordedPair = pair;
+    await _history.record(from, to);
+    if (mounted) setState(() {});
   }
 
   @override
@@ -240,7 +276,7 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
       key: key,
       controller: ctrl,
       focusNode: focus,
-      onChanged: (_) => setState(() {}),
+      onChanged: (_) => setState(() => _lastRecordedPair = null),
       onTap: () => setState(() {}),
       cursorColor: kText,
       decoration: InputDecoration(
@@ -252,7 +288,10 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
             ? null
             : IconButton(
                 icon: const Icon(Icons.close, size: 18, color: kMuted),
-                onPressed: () => setState(ctrl.clear),
+                onPressed: () => setState(() {
+                  ctrl.clear();
+                  _lastRecordedPair = null;
+                }),
               ),
       ),
     );
@@ -280,11 +319,16 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
     if (from.isNotEmpty && to.isNotEmpty && !typing) {
       return _results(context, from, to);
     }
-    // Typing: stops that match what is typed.
+    // Search canonical stop names, including their Nepali names and aliases.
     if (typing && q.isNotEmpty) {
-      final hits = [
-        for (final n in _allStops) if (n.toLowerCase().contains(q)) n
-      ];
+      final hits = suggestDestinations(
+        routes: _store.routes,
+        query: q,
+        from: _toFocus.hasFocus ? from : '',
+        recent: _recent,
+        destinationCounts: _toFocus.hasFocus ? _history.countsFor(from) : const {},
+        limit: 1000,
+      );
       if (hits.isEmpty) {
         return Center(
             child: Text(context.tr('No stops match.'),
@@ -293,36 +337,73 @@ class _RouteFinderScreenState extends State<RouteFinderScreen> {
       }
       return _stopList(hits, Icons.place_outlined);
     }
-    // Empty box: Recent / Saved.
+    // Empty box: suggested, recent and saved stops.
     final saved = [
       for (final f in _favs.items)
         if (f.kind == FavouriteKind.stop) f.key
     ];
+    final suggestions = suggestDestinations(
+      routes: _store.routes,
+      query: '',
+      from: _fromFocus.hasFocus ? '' : from,
+      recent: _recent,
+      destinationCounts: _fromFocus.hasFocus ? const {} : _history.countsFor(from),
+    );
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-        child: Row(children: [
-          _chip(context.tr('Recent'), !_saved, () => setState(() => _saved = false),
-              const Key('finder-recent-chip')),
-          const SizedBox(width: 10),
-          _chip(context.tr('Favourites'), _saved, () => setState(() => _saved = true),
-              const Key('finder-saved-chip')),
-        ]),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            _chip(context.tr('Suggested'), _tab == _FinderTab.suggested,
+                () => setState(() => _tab = _FinderTab.suggested),
+                const Key('finder-suggested-chip')),
+            const SizedBox(width: 10),
+            _chip(context.tr('Recent'), _tab == _FinderTab.recent,
+                () => setState(() => _tab = _FinderTab.recent),
+                const Key('finder-recent-chip')),
+            const SizedBox(width: 10),
+            _chip(context.tr('Favourites'), _tab == _FinderTab.saved,
+                () => setState(() => _tab = _FinderTab.saved),
+                const Key('finder-saved-chip')),
+          ]),
+        ),
       ),
+      if (_tab == _FinderTab.suggested)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              context.tr(_fromFocus.hasFocus ? 'Suggested stops' : 'Suggested destinations'),
+              style: const TextStyle(color: kMuted, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ),
       Expanded(
         child: Builder(builder: (context) {
-          final list = _saved ? saved : _recent;
+          final list = switch (_tab) {
+            _FinderTab.suggested => suggestions,
+            _FinderTab.recent => _recent,
+            _FinderTab.saved => saved,
+          };
           if (list.isEmpty) {
             return Center(
                 child: Text(
-                    _saved
+                    _tab == _FinderTab.saved
                         ? context.tr('Tap the heart on a stop to save it here.')
-                        : context.tr('Stops you search will show up here.'),
+                        : _tab == _FinderTab.suggested
+                            ? context.tr('No stops match.')
+                            : context.tr('Stops you search will show up here.'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(color: kMuted)));
           }
           return _stopList(
-              list, _saved ? Icons.favorite_border : Icons.access_time_filled);
+              list, switch (_tab) {
+                _FinderTab.suggested => Icons.location_on_outlined,
+                _FinderTab.recent => Icons.access_time_filled,
+                _FinderTab.saved => Icons.favorite_border,
+              });
         }),
       ),
     ]);
