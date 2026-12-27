@@ -45,13 +45,14 @@ const _aliases = <String, List<String>>{
   'Jawalakhel': ['जावलाखेल'],
 };
 
-/// Ranks directory stops by text match, direct reachability, recent searches
-/// and the curated priority. The returned names remain valid finder inputs.
+/// Ranks directory stops by text match, direct reachability, past destination
+/// selections, recent searches and the curated priority.
 List<String> suggestDestinations({
   required Iterable<DirectoryRoute> routes,
   required String query,
   String from = '',
   List<String> recent = const [],
+  Map<String, int> destinationCounts = const {},
   int limit = 8,
 }) {
   String normalize(String value) => value.trim().toLowerCase();
@@ -104,6 +105,8 @@ List<String> suggestDestinations({
       reachable.contains(ka) ? 0 : 1,
       reachable.contains(kb) ? 0 : 1,
     );
+    if (order != 0) return order;
+    order = compare(destinationCounts[kb] ?? 0, destinationCounts[ka] ?? 0);
     if (order != 0) return order;
     order = compare(recentOrder[ka] ?? 1000, recentOrder[kb] ?? 1000);
     if (order != 0) return order;
